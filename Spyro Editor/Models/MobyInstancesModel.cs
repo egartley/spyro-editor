@@ -25,9 +25,9 @@ namespace Spyro_Editor.Models
 
         public MobyInstanceItem(MobyInstance instance)
         {
-            Title = "Class ID: " + instance.ClassID.ToString();
+            Title = "Class: " + instance.ClassID.ToString();
             Subtitle = $"Position: {instance.X}, {instance.Y}, {instance.Z}";
-            Subtitle2 = $"Rotation: {instance.Yaw}";
+            Subtitle2 = $"Rotation: {instance.RotationX}, {instance.RotationY}, {instance.RotationZ}";
         }
     }
 }
