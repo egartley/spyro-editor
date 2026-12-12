@@ -14,6 +14,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Remove="Views\Dialogs\OpenWADDialog.xaml" />
     <None Remove="Views\HelixViewer.xaml" />
     <None Remove="Views\MobyInstances.xaml" />
     <None Remove="Views\SubfileOverview.xaml" />
@@ -115,6 +116,11 @@
   <ItemGroup>
     <FxcShader Include="Shaders\psPS1Diffuse.hlsl" Profile="ps_4_0" />
     <FxcInclude Include="Shaders\Common\*.hlsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\Dialogs\OpenWADDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
   <Target Name="CompileShaders" BeforeTargets="BeforeBuild" Inputs="@(FxcShader);@(FxcInclude)" Outputs="@(FxcShader->'%(RelativeDir)%(Filename).cso')">
     <PropertyGroup>

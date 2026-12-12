@@ -1,10 +1,10 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.Windows.Storage.Pickers;
 using Spyro_Editor.Contexts;
 using Spyro_Editor.Data;
 using Spyro_Editor.Views;
+using Spyro_Editor.Views.Dialogs;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -17,6 +17,7 @@ namespace Spyro_Editor
         private WADBrowser WADBrowser;
         private bool IsClosing;
         private bool IsCleanedUp;
+        private bool IsDialogOpen;
 
         public MainWindow()
         {
@@ -64,21 +65,23 @@ namespace Spyro_Editor
 
         public async void OpenWAD()
         {
-            FileOpenPicker opener = new FileOpenPicker(AppWindow.Id)
+            if (IsDialogOpen)
             {
-                SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
-                FileTypeFilter = { ".wad" }
-            };
-            var result = await opener.PickSingleFileAsync();
-            if (result is not null)
+                return;
+            }
+            IsDialogOpen = true;
+            OpenWADDialog dialog = new OpenWADDialog(AppWindow.Id) { XamlRoot = rootGrid.XamlRoot };
+            ContentDialogResult result = await dialog.ShowAsync();
+            IsDialogOpen = false;
+            if (result == ContentDialogResult.Primary)
             {
                 WAD wad;
-                string path = result.Path;
-                using (var stream = File.Open(result.Path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                string path = dialog.Path!;
+                using (var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
                     using (var reader = new BinaryReader(stream))
                     {
-                        wad = new WAD(reader, path);
+                        wad = new WAD(reader, path, dialog.SelectedGame);
                     }
                 }
                 WADBrowser.Load(wad);
@@ -120,6 +123,12 @@ namespace Spyro_Editor
 
         private async void AboutFlyoutItem_Click(object sender, RoutedEventArgs e)
         {
+            if (IsDialogOpen)
+            {
+                return;
+            }
+            IsDialogOpen = true;
+            // TODO: put dialog in own file in views/dialogs
             ContentDialog dialog = new()
             {
                 XamlRoot = rootGrid.XamlRoot,
@@ -128,6 +137,7 @@ namespace Spyro_Editor
                 CloseButtonText = "Ok"
             };
             await dialog.ShowAsync();
+            IsDialogOpen = false;
         }
 
         private async void ExitFlyoutItem_Click(object sender, RoutedEventArgs e)

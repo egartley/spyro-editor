@@ -9,6 +9,16 @@ namespace Spyro_Editor.Constants
         Spyro3
     }
 
+    public static class GameNames
+    {
+        public static readonly string[] All =
+        [
+            "Spyro the Dragon",
+            "Spyro 2: Ripto's Rage!",
+            "Spyro: Year of the Dragon"
+        ];
+    }
+
     public enum GameVariation
     {
         Spyro1_NTSC,
