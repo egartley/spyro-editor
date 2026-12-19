@@ -18,7 +18,7 @@ Initial features will include:
   - Custom textures
   - Limited custom geometry
 - Raw hex view of subfiles and export functionality
-- Support for NSTC and PAL versions of each game
+- Support for NTSC and PAL versions of each game
 
 In the future, some things that would be nice are:
 
