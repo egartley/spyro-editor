@@ -30,7 +30,7 @@
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Shaders\psPS1Diffuse.cso">
+    <Content Include="Rendering\Shaders\psPS1Diffuse.cso">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -94,6 +94,11 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\Dialogs\OpenWADDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
 
   <!--
     Defining the "HasPackageAndPublishMenuAddedByProject" property here allows the Solution
@@ -114,13 +119,8 @@
 
   <!-- Shaders -->
   <ItemGroup>
-    <FxcShader Include="Shaders\psPS1Diffuse.hlsl" Profile="ps_4_0" />
-    <FxcInclude Include="Shaders\Common\*.hlsl" />
-  </ItemGroup>
-  <ItemGroup>
-    <Page Update="Views\Dialogs\OpenWADDialog.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
+    <FxcShader Include="Rendering\Shaders\psPS1Diffuse.hlsl" Profile="ps_4_0" />
+    <FxcInclude Include="Rendering\Shaders\Common\*.hlsl" />
   </ItemGroup>
   <Target Name="CompileShaders" BeforeTargets="BeforeBuild" Inputs="@(FxcShader);@(FxcInclude)" Outputs="@(FxcShader->'%(RelativeDir)%(Filename).cso')">
     <PropertyGroup>

@@ -12,7 +12,7 @@ namespace Spyro_Editor.Rendering
         public PS1EffectsManager()
         {
             ShaderDescription ps = new ShaderDescription("PSPS1Diffuse", ShaderStage.Pixel, new ShaderReflector(),
-                File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Shaders", "psPS1Diffuse.cso")));
+                File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Rendering", "Shaders", "psPS1Diffuse.cso")));
             IRenderTechnique mesh = GetTechnique(DefaultRenderTechniqueNames.Mesh);
             ShaderPassDescription pass = new ShaderPassDescription(PS1DiffusePass)
             {

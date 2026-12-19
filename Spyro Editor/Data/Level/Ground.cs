@@ -8,8 +8,6 @@ namespace Spyro_Editor.Data.Level
     /// <summary>
     /// The "ground" section of a level subfile. Contains both the visible geometry and collision data
     /// </summary>
-    /// <seealso cref="Part"/>
-    /// <seealso cref="PartHeader"/>
     public class Ground : IBinaryObject
     {
         public Part[] Parts = [];
@@ -146,7 +144,7 @@ namespace Spyro_Editor.Data.Level
                 HighColors[i] = reader.ReadBytes(4);
             }
 
-            // idk what this is skipping, but needed to get to the high polys
+            // colors used for blending between lod and fully textured (basically an approx of the texture)
             reader.BaseStream.Seek(Header.HighColorCount * 4, SeekOrigin.Current);
 
             HighPolys = new HighPolygon[Header.HighPolyCount];
