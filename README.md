@@ -4,6 +4,8 @@
 ### ⚠️ Work in Progress ⚠️
 ----------------------------------------
 
+<img width="1423" height="760" alt="image" src="https://github.com/user-attachments/assets/f01a8b0d-ceff-4f44-8c55-38ee1ad58f62" />
+
 WAD resource viewer and editor for the Spyro trilogy on PlayStation 1.
 
 This is meant to be a spiritual successor to "Spyro World Viewer," and is heavily based on its source code as well as my own work from adding the Spyro games to the [noclip.website](https://github.com/magcius/noclip.website/tree/main/src/Spyro) project. It can be used for ROM hacks and will also serve to document the contents and format of the WAD subfiles.
