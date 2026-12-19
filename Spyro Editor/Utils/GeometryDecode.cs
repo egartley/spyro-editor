@@ -4,14 +4,14 @@ namespace Spyro_Editor.Utils
 {
     public class GeometryDecode
     {
-        public static int[] DecodeVertex(byte[] b, Game game, short baseX, short baseY, short baseZ)
+        public static int[] DecodeVertex(byte[] b, Game game, short baseX, short baseY, short baseZ, bool isQuarterScale = false)
         {
             int x = ((b[2] >> 5) | (b[3] << 3)) + baseX;
             int y = ((b[1] >> 2) | ((b[2] & 31) << 6)) + baseY;
             int z = b[0] | ((b[1] & 3) << 8);
             if (game != Game.Spyro1)
             {
-                z = (z << 1) + baseZ;
+                z = (isQuarterScale ? z >> 2 : z << 1) + baseZ;
             }
             else
             {

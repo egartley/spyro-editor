@@ -132,11 +132,12 @@ namespace Spyro_Editor.Data.Level
                 LowPolys[i] = GeometryDecode.DecodeLowPoly(bytes, game);
             }
 
+            bool isQuarterScale = game != Game.Spyro1 && Header.Water == 0 && !(Header.LowVertexCount == 0 && Header.Flags == 0xFFFFFFFF && !HasWaterPoly(reader));
             HighVertices = new int[Header.HighVertexCount][];
             for (int i = 0; i < Header.HighVertexCount; i++)
             {
                 byte[] bytes = reader.ReadBytes(4);
-                HighVertices[i] = GeometryDecode.DecodeVertex(bytes, game, Header.x, Header.y, Header.z);
+                HighVertices[i] = GeometryDecode.DecodeVertex(bytes, game, Header.x, Header.y, Header.z, isQuarterScale);
             }
 
             HighColors = new byte[Header.HighColorCount][];
@@ -155,6 +156,23 @@ namespace Spyro_Editor.Data.Level
                 p.Read(reader, game);
                 HighPolys[i] = p;
             }
+        }
+
+        /// <summary>
+        /// Reads ahead to see if this part has a water polygon
+        /// </summary>
+        private bool HasWaterPoly(BinaryReader reader)
+        {
+            long ret = reader.BaseStream.Position;
+            long offset = ret + (Header.HighVertexCount * 4) + (Header.HighColorCount * 8);
+            bool waterPoly = false;
+            for (int i = 0; i < Header.HighPolyCount && !waterPoly; i++)
+            {
+                reader.BaseStream.Seek(offset + (i * 16) + 8, SeekOrigin.Begin);
+                waterPoly = reader.ReadUInt32() == 0;
+            }
+            reader.BaseStream.Seek(ret, SeekOrigin.Begin);
+            return waterPoly;
         }
     }
 
