@@ -5,15 +5,23 @@ using Spyro_Editor.Constants;
 using Spyro_Editor.Data.Level;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace Spyro_Editor.Models
 {
-    public class GroundPartModel
+    public class GroundPartModel : INotifyPropertyChanged
     {
         public int Id;
         public Vector3 Centroid;
         public ObservableCollection<GroundPartMeshModel> LowMeshes = new();
         public ObservableCollection<GroundPartMeshModel> HighMeshes = new();
+        public bool IsLowLOD
+        {
+            get;
+            set { field = value; OnPropertyChanged(nameof(Meshes)); }
+        }
+        public ObservableCollection<GroundPartMeshModel> Meshes => IsLowLOD ? LowMeshes : HighMeshes;
         private Vector3Collection LowVertices = new Vector3Collection();
         private IntCollection LowIndices = new IntCollection();
         private Color4Collection LowColors = new Color4Collection();
@@ -177,6 +185,13 @@ namespace Spyro_Editor.Models
                 buffers.Indices.Add(buffers.Indices.Count);
                 buffers.UVs.Add(new Vector2(u[i][0], u[i][1]));
             }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected void OnPropertyChanged([CallerMemberName] string? name = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
 }

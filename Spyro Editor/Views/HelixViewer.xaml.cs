@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using SharpDX;
+using Spyro_Editor.Constants;
 using Spyro_Editor.Contexts;
 using Spyro_Editor.Models;
 using Spyro_Editor.Rendering;
@@ -26,6 +27,7 @@ namespace Spyro_Editor.Views
         private const float KeyMoveDrag = 0.8f;
         private const float KeyMoveThreshold = 0.1f;
         private const float MouseLookSpeed = 500.0f;
+        private readonly string[] LODLevels = { Enum.GetName(typeof(LODLevel), LODLevel.High)!, Enum.GetName(typeof(LODLevel), LODLevel.Low)! };
         private readonly HelixModel Model;
         private readonly Stopwatch MoveTimer = new();
         private IntPtr WindowHandle;
@@ -43,6 +45,7 @@ namespace Spyro_Editor.Views
         {
             InitializeComponent();
             Model = new HelixModel();
+            LODComboBox.SelectedIndex = 0;
 
             Viewport.Camera = new PerspectiveCamera() { FarPlaneDistance = 1e6, NearPlaneDistance = 10 };
             Viewport.EffectsManager = new PS1EffectsManager();
@@ -62,7 +65,7 @@ namespace Spyro_Editor.Views
                     return;
                 }
                 Viewport.Camera.Position = Model.Centroid;
-                PartsPaneTitle.Text = $"Parts ({Model.VisibleMeshes.Count})";
+                PartsPaneTitle.Text = $"Parts ({Model.VisibleParts.Count})";
             }
             CompositionTarget.Rendering += CompositionTarget_Rendering;
             base.OnNavigatedTo(e);
@@ -215,6 +218,18 @@ namespace Spyro_Editor.Views
             {
                 item.IsVisible = false;
                 Model.UpdateMeshVisibility(item.Id, false);
+            }
+        }
+
+        private void LODComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (LODComboBox.SelectedIndex == 0 && Model.IsLowLOD)
+            {
+                Model.IsLowLOD = false;
+            }
+            else if (LODComboBox.SelectedIndex == 1 && !Model.IsLowLOD)
+            {
+                Model.IsLowLOD = true;
             }
         }
     }

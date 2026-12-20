@@ -14,7 +14,7 @@
             <helix:MeshGeometryModel3D Geometry="{x:Bind Mesh}" Material="{x:Bind Material}" />
         </DataTemplate>
         <DataTemplate x:Key="GroundPartMeshTemplate" x:DataType="model:GroundPartModel">
-            <helix:ItemsModel3D ItemsSource="{x:Bind HighMeshes}" ItemTemplate="{StaticResource GroundPartSubMeshTemplate}" />
+            <helix:ItemsModel3D ItemsSource="{x:Bind Meshes, Mode=OneWay}" ItemTemplate="{StaticResource GroundPartSubMeshTemplate}" />
         </DataTemplate>
         <DataTemplate x:Key="PartListItemTemplate" x:DataType="model:PartListItem">
             <ItemContainer>
@@ -30,9 +30,27 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="350" />
         </Grid.ColumnDefinitions>
-        <helix:Viewport3DX x:Name="Viewport" FrameRate="60.0" IsInertiaEnabled="False" IsZoomEnabled="False" ShowViewCube="False" PointerPressed="Viewport_PointerPressed" PointerMoved="Viewport_PointerMoved" PointerReleased="Viewport_PointerReleased" PointerCaptureLost="Viewport_PointerCaptureLost" PointerWheelChanged="Viewport_PointerWheelChanged">
-            <helix:ItemsModel3D ItemsSource="{x:Bind Model.VisibleMeshes}" ItemTemplate="{StaticResource GroundPartMeshTemplate}" />
-        </helix:Viewport3DX>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <helix:Viewport3DX x:Name="Viewport" Margin="0,0,0,12" FrameRate="60.0" IsInertiaEnabled="False" IsZoomEnabled="False" ShowViewCube="False"
+                               PointerPressed="Viewport_PointerPressed" PointerMoved="Viewport_PointerMoved" PointerReleased="Viewport_PointerReleased"
+                               PointerCaptureLost="Viewport_PointerCaptureLost" PointerWheelChanged="Viewport_PointerWheelChanged">
+                <helix:ItemsModel3D ItemsSource="{x:Bind Model.VisibleParts}" ItemTemplate="{StaticResource GroundPartMeshTemplate}" />
+            </helix:Viewport3DX>
+            <Grid Grid.Row="1" Padding="8" CornerRadius="4" Background="{ThemeResource SystemControlBackgroundChromeBlackLowBrush}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Text="LOD:" />
+                    <ComboBox x:Name="LODComboBox" ItemsSource="{x:Bind LODLevels}" SelectionChanged="LODComboBox_SelectionChanged" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+        
         <Grid Grid.Column="1" Margin="12,0,0,0" Padding="12" CornerRadius="4" Background="{ThemeResource SystemControlBackgroundChromeBlackLowBrush}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />

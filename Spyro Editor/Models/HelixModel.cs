@@ -19,14 +19,26 @@ namespace Spyro_Editor.Models
     {
         private List<GroundPartModel> AllParts = [];
         public Vector3 Centroid;
-        public ObservableCollection<GroundPartModel> VisibleMeshes = new();
+        public ObservableCollection<GroundPartModel> VisibleParts = new();
         public ObservableCollection<PartListItem> ListItems = new();
         private DiffuseMaterialCollection Materials = new();
         private VertColorMaterial LowMaterial = new();
+        public bool IsLowLOD
+        {
+            get;
+            set
+            {
+                field = value;
+                foreach (GroundPartModel part in AllParts)
+                {
+                    part.IsLowLOD = value;
+                }
+            }
+        }
 
         public async Task Load(Level level, Game game)
         {
-            VisibleMeshes.Clear();
+            VisibleParts.Clear();
             AllParts.Clear();
             ListItems.Clear();
             Materials.Clear();
@@ -55,26 +67,27 @@ namespace Spyro_Editor.Models
             });
             foreach (GroundPartModel m in parts)
             {
+                m.IsLowLOD = IsLowLOD;
                 AllParts.Add(m);
-                VisibleMeshes.Add(m);
+                VisibleParts.Add(m);
                 ListItems.Add(new PartListItem() { Id = m.Id, IsVisible = true });
             }
             Centroid = MathHelpers.MergeCentroids(AllParts.Select(p => p.Centroid));
         }
 
-        public void UpdateMeshVisibility(int id, bool isVisible)
+        public void UpdateMeshVisibility(int id, bool setVisible)
         {
-            bool partAlreadyVisible = VisibleMeshes.Where(p => p.Id == id).Any();
-            if (isVisible)
+            bool isVisible = VisibleParts.Where(p => p.Id == id).Any();
+            if (setVisible)
             {
-                if (!partAlreadyVisible)
+                if (!isVisible)
                 {
-                    VisibleMeshes.Add(AllParts.Find(p => p.Id == id)!);
+                    VisibleParts.Add(AllParts.Find(p => p.Id == id)!);
                 }
             }
-            else if (partAlreadyVisible)
+            else if (isVisible)
             {
-                VisibleMeshes.Remove(VisibleMeshes.Where(p => p.Id == id).First());
+                VisibleParts.Remove(VisibleParts.Where(p => p.Id == id).First());
             }
         }
 
@@ -94,7 +107,7 @@ namespace Spyro_Editor.Models
             Materials.Clear();
             ListItems.Clear();
             AllParts.Clear();
-            VisibleMeshes.Clear();
+            VisibleParts.Clear();
         }
     }
 

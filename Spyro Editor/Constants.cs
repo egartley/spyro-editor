@@ -9,16 +9,6 @@ namespace Spyro_Editor.Constants
         Spyro3
     }
 
-    public static class GameNames
-    {
-        public static readonly string[] All =
-        [
-            "Spyro the Dragon",
-            "Spyro 2: Ripto's Rage!",
-            "Spyro: Year of the Dragon"
-        ];
-    }
-
     public enum GameVariation
     {
         Spyro1_NTSC,
@@ -30,16 +20,10 @@ namespace Spyro_Editor.Constants
         Spyro3_PAL
     }
 
-    public enum WADSignature
+    public enum LODLevel
     {
-        Spyro1_NTSC = 39424000,
-        Spyro2_NTSC = 32681984,
-        Spyro3_NTSC_1_0 = 102907904,
-        Spyro3_NTSC_1_1 = 102957056,
-        Spyro1_PAL = 67569664,
-        Spyro2_PAL = 51075072,
-        Spyro3_PAL = 34547712
-        // maybe add demos?
+        Low,
+        High
     }
 
     public enum SubfileType
@@ -49,6 +33,16 @@ namespace Spyro_Editor.Constants
         Flyover,
         Overlay,
         Other
+    }
+
+    public static class GameNames
+    {
+        public static readonly string[] All =
+        [
+            "Spyro the Dragon",
+            "Spyro 2: Ripto's Rage!",
+            "Spyro: Year of the Dragon"
+        ];
     }
 
     public static class SubfileNames
