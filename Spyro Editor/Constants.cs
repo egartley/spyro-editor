@@ -9,17 +9,6 @@ namespace Spyro_Editor.Constants
         Spyro3
     }
 
-    public enum GameVariation
-    {
-        Spyro1_NTSC,
-        Spyro2_NTSC,
-        Spyro3_NTSC_1_0,
-        Spyro3_NTSC_1_1,
-        Spyro1_PAL,
-        Spyro2_PAL,
-        Spyro3_PAL
-    }
-
     public enum LODLevel
     {
         Low,
@@ -43,6 +32,16 @@ namespace Spyro_Editor.Constants
             "Spyro 2: Ripto's Rage!",
             "Spyro: Year of the Dragon"
         ];
+    }
+
+    public static class GameSignatures
+    {
+        public static readonly Dictionary<Game, int> SubfileCounts = new Dictionary<Game, int>
+        {
+            [Game.Spyro1] = 100,
+            [Game.Spyro2] = 152,
+            [Game.Spyro3] = 184
+        };
     }
 
     public static class SubfileNames

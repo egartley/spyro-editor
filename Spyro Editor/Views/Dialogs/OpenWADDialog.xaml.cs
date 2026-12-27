@@ -3,7 +3,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.Storage.Pickers;
 using Spyro_Editor.Constants;
+using Spyro_Editor.Data;
 using System;
+using System.IO;
 
 namespace Spyro_Editor.Views.Dialogs
 {
@@ -33,7 +35,39 @@ namespace Spyro_Editor.Views.Dialogs
             {
                 Path = result.Path;
                 PathTextBox.Text = Path;
+                AutoSelectGame();
                 UpdateOpenButton();
+            }
+        }
+
+        private void AutoSelectGame()
+        {
+            try
+            {
+                using (var wadFile = File.Open(Path!, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    using (var reader = new BinaryReader(wadFile))
+                    {
+                        Game? detectedGame = null;
+                        int sfCount = WAD.GetSubfileCount(reader);
+                        foreach (var (game, count) in GameSignatures.SubfileCounts)
+                        {
+                            if (sfCount == count)
+                            {
+                                detectedGame = game;
+                                break;
+                            }
+                        }
+                        if (detectedGame is not null)
+                        {
+                            GameComboBox.SelectedIndex = (int)detectedGame;
+                        }
+                    }
+                }
+            }
+            catch (IOException)
+            {
+                // leave selection as is
             }
         }
 

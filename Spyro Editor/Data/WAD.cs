@@ -47,5 +47,35 @@ namespace Spyro_Editor.Data
                 index++;
             }
         }
+
+        public static int GetSubfileCount(BinaryReader reader)
+        {
+            int count = 0;
+            short index = 0;
+            byte strikes = 0;
+            while (strikes < 3)
+            {
+                uint offset = reader.ReadUInt32();
+                uint size = reader.ReadUInt32();
+                if (offset == 0 && size == 0)
+                {
+                    strikes++;
+                }
+                else
+                {
+                    strikes = 0;
+                    if (size > 0)
+                    {
+                        count++;
+                    }
+                }
+                if (index + 1 == short.MaxValue)
+                {
+                    break;
+                }
+                index++;
+            }
+            return count;
+        }
     }
 }
