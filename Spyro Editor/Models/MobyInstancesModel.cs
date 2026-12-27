@@ -1,4 +1,4 @@
-﻿using Spyro_Editor.Data.Level;
+﻿using Spyro_Editor.Binary.Level.Scene.Scene.Scene;
 using System.Collections.ObjectModel;
 
 namespace Spyro_Editor.Models

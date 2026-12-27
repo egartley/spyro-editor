@@ -2,7 +2,8 @@
 using HelixToolkit.WinUI;
 using SharpDX;
 using Spyro_Editor.Constants;
-using Spyro_Editor.Data.Level;
+using Spyro_Editor.Binary.Level;
+using Spyro_Editor.Binary.Level.Data;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -75,13 +76,13 @@ namespace Spyro_Editor.Models
             }));
             foreach (HighPolygon poly in part.HighPolys)
             {
-                byte textureIndex = (byte)(game == Game.Spyro1 ? (poly.T & 127) : (poly.TT & 127));
+                byte textureIndex = (byte)((game == Game.Spyro1 ? poly.Word08 : poly.Word0C) & 127);
                 if (textureIndex < 0 || textureIndex >= textures.Length)
                 {
                     continue;
                 }
-                bool isTriangle = poly.V[0] == poly.V[1];
-                bool isInverse = game == Game.Spyro1 ? ((poly.II & 4) == 0) : false;
+                bool isTriangle = poly.Vertex[0] == poly.Vertex[1];
+                bool isInverse = game == Game.Spyro1 && (poly.Word0C & 2) == 0;
                 byte[] a = TL;
                 byte[] b = TR;
                 byte[] c = BR;
@@ -91,7 +92,7 @@ namespace Spyro_Editor.Models
                     if (isTriangle)
                     {
                         byte[][] uvs = [TL, TR, BR, BL];
-                        byte[] perm = UVPerms[poly.R & 3];
+                        byte[] perm = UVPerms[(poly.Word08 >> 8) & 3];
                         a = uvs[perm[0]];
                         b = uvs[perm[1]];
                         c = uvs[perm[2]];
@@ -102,7 +103,7 @@ namespace Spyro_Editor.Models
                 {
                     if (isTriangle)
                     {
-                        byte rr = (byte)((poly.II >> 4) & 3);
+                        byte rr = (byte)((poly.Word0C >> 12) & 3);
                         byte rot = (byte)((textures[textureIndex].Header.Rotation - rr) & 3);
                         byte[][] seq = [a, b, c, d];
                         a = seq[rot & 3];
@@ -115,17 +116,17 @@ namespace Spyro_Editor.Models
                 {
                     if (isInverse)
                     {
-                        PushHighTriangle(textureIndex, poly.V[3], poly.V[2], poly.V[1], poly.C[3], poly.C[2], poly.C[1], d, c, a, part.HighVertices, part.HighColors);
+                        PushHighTriangle(textureIndex, poly.Vertex[3], poly.Vertex[2], poly.Vertex[1], poly.Color[3], poly.Color[2], poly.Color[1], d, c, a, part.HighVertices, part.HighColors);
                     }
                     else
                     {
-                        PushHighTriangle(textureIndex, poly.V[1], poly.V[2], poly.V[3], poly.C[1], poly.C[2], poly.C[3], a, c, d, part.HighVertices, part.HighColors);
+                        PushHighTriangle(textureIndex, poly.Vertex[1], poly.Vertex[2], poly.Vertex[3], poly.Color[1], poly.Color[2], poly.Color[3], a, c, d, part.HighVertices, part.HighColors);
                     }
                 }
                 else
                 {
-                    PushHighTriangle(textureIndex, poly.V[0], poly.V[1], poly.V[2], poly.C[0], poly.C[1], poly.C[2], a, b, c, part.HighVertices, part.HighColors);
-                    PushHighTriangle(textureIndex, poly.V[0], poly.V[2], poly.V[3], poly.C[0], poly.C[2], poly.C[3], a, c, d, part.HighVertices, part.HighColors);
+                    PushHighTriangle(textureIndex, poly.Vertex[0], poly.Vertex[1], poly.Vertex[2], poly.Color[0], poly.Color[1], poly.Color[2], a, b, c, part.HighVertices, part.HighColors);
+                    PushHighTriangle(textureIndex, poly.Vertex[0], poly.Vertex[2], poly.Vertex[3], poly.Color[0], poly.Color[2], poly.Color[3], a, c, d, part.HighVertices, part.HighColors);
                 }
             }
             foreach ((byte key, HighMeshBuffers buffers) in HighBuffers)

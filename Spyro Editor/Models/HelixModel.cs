@@ -3,7 +3,7 @@ using HelixToolkit.WinUI;
 using SharpDX;
 using SharpDX.Direct3D11;
 using Spyro_Editor.Constants;
-using Spyro_Editor.Data.Level;
+using Spyro_Editor.Binary.Level;
 using Spyro_Editor.Rendering;
 using Spyro_Editor.Utils;
 using System.Collections.Generic;
@@ -46,7 +46,7 @@ namespace Spyro_Editor.Models
             sampler.AddressU = TextureAddressMode.Clamp;
             sampler.AddressV = TextureAddressMode.Clamp;
             sampler.Filter = Filter.MinMagPointMipLinear;
-            foreach (Texture texture in level.Textures!)
+            foreach (Texture texture in level.Data!.Textures!)
             {
                 Materials.Add(new PS1DiffuseMaterial()
                 {
@@ -58,10 +58,10 @@ namespace Spyro_Editor.Models
             Material[] materials = [.. Materials];
             GroundPartModel[] parts = await Task.Run(() =>
             {
-                GroundPartModel[] built = new GroundPartModel[level.Ground!.Parts.Length];
+                GroundPartModel[] built = new GroundPartModel[level.Data!.Ground!.Parts.Length];
                 for (int i = 0; i < built.Length; i++)
                 {
-                    built[i] = new GroundPartModel(level.Ground.Parts[i], i, level.Textures!, materials, LowMaterial, game);
+                    built[i] = new GroundPartModel(level.Data!.Ground.Parts[i], i, level.Data!.Textures!, materials, LowMaterial, game);
                 }
                 return built;
             });

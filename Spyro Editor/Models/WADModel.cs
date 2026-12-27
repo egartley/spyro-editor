@@ -1,5 +1,5 @@
 ﻿using Spyro_Editor.Constants;
-using Spyro_Editor.Data;
+using Spyro_Editor.Binary;
 using System.Collections.ObjectModel;
 
 namespace Spyro_Editor.Models

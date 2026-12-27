@@ -2,7 +2,7 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Spyro_Editor.Contexts;
-using Spyro_Editor.Data;
+using Spyro_Editor.Binary;
 using Spyro_Editor.Views;
 using Spyro_Editor.Views.Dialogs;
 using System;

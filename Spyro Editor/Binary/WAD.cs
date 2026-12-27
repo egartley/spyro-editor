@@ -3,7 +3,7 @@ using Spyro_Editor.Interfaces;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Spyro_Editor.Data
+namespace Spyro_Editor.Binary
 {
     public class WAD : IBinaryObject
     {

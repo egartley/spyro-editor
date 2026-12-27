@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using Spyro_Editor.Contexts;
-using Spyro_Editor.Data;
+using Spyro_Editor.Binary;
 using System;
 using System.Threading.Tasks;
 

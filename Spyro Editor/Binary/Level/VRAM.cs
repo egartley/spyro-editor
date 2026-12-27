@@ -3,13 +3,14 @@ using Spyro_Editor.Interfaces;
 using System;
 using System.IO;
 
-namespace Spyro_Editor.Data.Level
+namespace Spyro_Editor.Binary.Level
 {
     public class VRAM : IBinaryObject
     {
         private ushort[] Words;
         private const int SIZE = 524288;
         private const int MAX_WORD = 512;
+        public const int IMAGE_X = 512;
 
         public VRAM()
         {

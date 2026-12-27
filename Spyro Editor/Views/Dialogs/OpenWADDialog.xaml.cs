@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.Storage.Pickers;
 using Spyro_Editor.Constants;
-using Spyro_Editor.Data;
+using Spyro_Editor.Binary;
 using System;
 using System.IO;
 

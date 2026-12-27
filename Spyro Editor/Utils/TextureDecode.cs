@@ -1,4 +1,5 @@
-﻿using Spyro_Editor.Data.Level;
+﻿using Spyro_Editor.Binary.Level;
+using Spyro_Editor.Binary.Level.Data;
 
 namespace Spyro_Editor.Utils
 {
@@ -7,15 +8,17 @@ namespace Spyro_Editor.Utils
         public static byte[] Decode(VRAM vram, TextureHeader header)
         {
             byte[] rgba = new byte[header.Size * header.Size * 4];
-            if (header.M == 4)
+            int pageX = header.PageX - VRAM.IMAGE_X;
+            int y0 = header.PageY + header.V0;
+            if (header.TexelBits == 4)
             {
-                int x4 = header.X4 >> 2;
-                byte[][] clut = GetCLUT(vram, header.PageX, header.PageY, 16);
+                int x4 = pageX + (header.U0 >> 2);
+                byte[][] clut = GetCLUT(vram, header.ClutX - VRAM.IMAGE_X, header.ClutY, 16);
                 for (int y = 0; y < header.Size; y++)
                 {
                     for (int x = 0; x < header.Size / 4; x++)
                     {
-                        ushort word = vram.GetWord(x4 + x, header.Y4 + y);
+                        ushort word = vram.GetWord(x4 + x, y0 + y);
                         for (byte nib = 0; nib < 4; nib++)
                         {
                             int i = (y * header.Size + (x * 4 + nib)) * 4;
@@ -28,15 +31,15 @@ namespace Spyro_Editor.Utils
                     }
                 }
             }
-            else if (header.M == 8)
+            else if (header.TexelBits == 8)
             {
-                int x4 = header.X4 >> 1;
-                byte[][] clut = GetCLUT(vram, header.PageX, header.PageY, 256);
+                int x4 = pageX + (header.U0 >> 1);
+                byte[][] clut = GetCLUT(vram, header.ClutX - VRAM.IMAGE_X, header.ClutY, 256);
                 for (int y = 0; y < header.Size; y++)
                 {
                     for (int x = 0; x < header.Size / 2; x++)
                     {
-                        ushort word = vram.GetWord(x4 + x, header.Y4 + y);
+                        ushort word = vram.GetWord(x4 + x, y0 + y);
 
                         int i1 = (y * header.Size + (x * 2)) * 4;
                         byte[] pixel1 = clut[word & 255];
@@ -60,7 +63,7 @@ namespace Spyro_Editor.Utils
                 {
                     for (int x = 0; x < header.Size; x++)
                     {
-                        ushort word = vram.GetWord(header.X4 + x, header.Y4 + y);
+                        ushort word = vram.GetWord(pageX + header.U0 + x, y0 + y);
                         int i = (y * header.Size + x) * 4;
                         byte[] pixel = GetColorsByWord(word);
                         rgba[i] = pixel[0];
@@ -73,37 +76,37 @@ namespace Spyro_Editor.Utils
             return rgba;
         }
 
-        public static byte[] Rotate(byte[] rgba, TextureHeader header)
+        public static byte[] Rotate(byte[] rgba, TextureHeader reference)
         {
-            if (header.Rotation == 0)
+            if (reference.Rotation == 0)
             {
                 return rgba;
             }
 
             byte[] rotated;
 
-            switch (header.Rotation)
+            switch (reference.Rotation)
             {
                 case 1:
-                    rotated = Mirror(Flip(Turn(rgba, header.Size), header.Size), header.Size);
+                    rotated = Mirror(Flip(Turn(rgba, reference.Size), reference.Size), reference.Size);
                     break;
                 case 2:
-                    rotated = Turn(Turn(rgba, header.Size), header.Size);
+                    rotated = Turn(Turn(rgba, reference.Size), reference.Size);
                     break;
                 case 3:
-                    rotated = Mirror(Flip(rgba, header.Size), header.Size);
+                    rotated = Mirror(Flip(rgba, reference.Size), reference.Size);
                     break;
                 case 4:
-                    rotated = Mirror(Turn(rgba, header.Size), header.Size);
+                    rotated = Mirror(Turn(rgba, reference.Size), reference.Size);
                     break;
                 case 5:
-                    rotated = Mirror(rgba, header.Size);
+                    rotated = Mirror(rgba, reference.Size);
                     break;
                 case 6:
-                    rotated = Flip(Turn(rgba, header.Size), header.Size);
+                    rotated = Flip(Turn(rgba, reference.Size), reference.Size);
                     break;
                 case 7:
-                    rotated = Flip(rgba, header.Size);
+                    rotated = Flip(rgba, reference.Size);
                     break;
                 default:
                     // shouldn't get here!
@@ -113,12 +116,12 @@ namespace Spyro_Editor.Utils
             return rotated;
         }
 
-        private static byte[][] GetCLUT(VRAM vram, int pageX, int pageY, int n)
+        private static byte[][] GetCLUT(VRAM vram, int clutX, int clutY, int n)
         {
             byte[][] clut = new byte[n][];
             for (int i = 0; i < n; i++)
             {
-                clut[i] = GetColorsByWord(vram.GetWord((pageY * 512 + pageX) + i));
+                clut[i] = GetColorsByWord(vram.GetWord((clutY * 512 + clutX) + i));
             }
             return clut;
         }

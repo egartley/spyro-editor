@@ -2,7 +2,7 @@
 using Spyro_Editor.Interfaces;
 using System.IO;
 
-namespace Spyro_Editor.Data.Level
+namespace Spyro_Editor.Binary.Level.Scene.Scene.Scene
 {
     public class MobyInstance : IBinaryObject
     {

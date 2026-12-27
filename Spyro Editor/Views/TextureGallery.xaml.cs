@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using Microsoft.Windows.Storage.Pickers;
 using Spyro_Editor.Contexts;
-using Spyro_Editor.Data.Level;
+using Spyro_Editor.Binary.Level;
 using Spyro_Editor.Models;
 using System;
 using System.Collections.Generic;
@@ -30,7 +30,7 @@ namespace Spyro_Editor.Views
             if (e.Parameter is SubfileContext context)
             {
                 WindowId = context.WindowId;
-                Textures = context.Subfile.Level!.Textures!;
+                Textures = context.Subfile.Level!.Data!.Textures!;
                 Model.Load(Textures);
             }
             base.OnNavigatedTo(e);

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Windows.Storage;
 using Windows.Storage.Streams;
 
-namespace Spyro_Editor.Data
+namespace Spyro_Editor.Binary
 {
     public class Subfile
     {

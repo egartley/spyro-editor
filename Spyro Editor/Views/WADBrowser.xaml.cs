@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Spyro_Editor.Data;
+using Spyro_Editor.Binary;
 using Spyro_Editor.Models;
 
 namespace Spyro_Editor.Views

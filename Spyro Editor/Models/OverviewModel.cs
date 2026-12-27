@@ -1,4 +1,4 @@
-﻿using Spyro_Editor.Data;
+﻿using Spyro_Editor.Binary;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -45,9 +45,9 @@ namespace Spyro_Editor.Models
             Type = subfile.Type.ToString();
             if (subfile.Level is not null)
             {
-                PartCount = subfile.Level.Ground!.Parts.Length;
-                TextureCount = subfile.Level.Textures!.Length;
-                MobyInstanceCount = subfile.Level.MobyInstances!.Length;
+                PartCount = subfile.Level.Data!.Ground!.Parts.Length;
+                TextureCount = subfile.Level.Data!.Textures!.Length;
+                MobyInstanceCount = subfile.Level.Scene!.MobyInstances!.Length;
                 DetectedLevel = subfile.DisplayName.Split("- ")[1];
             }
             else

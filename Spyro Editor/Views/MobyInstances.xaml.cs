@@ -19,7 +19,7 @@ namespace Spyro_Editor.Views
         {
             if (e.Parameter is SubfileContext context)
             {
-                Model.Load(context.Subfile.Level!.MobyInstances!);
+                Model.Load(context.Subfile.Level!.Scene!.MobyInstances!);
                 HeaderTextBlock.Text = $"All Instances ({Model.Items.Count})";
             }
             base.OnNavigatedTo(e);
