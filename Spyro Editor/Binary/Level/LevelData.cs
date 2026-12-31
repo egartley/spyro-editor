@@ -10,7 +10,6 @@ namespace Spyro_Editor.Binary.Level
         private long ret;
         private uint SectionSize;
         public int[] WaterColor = [0, 0, 0];
-        public byte[] LevelSounds = [];
         public TextureTable? TextureTable;
         public Ground? Ground;
         public VisibilityS1? VisibilityS1;
@@ -97,15 +96,13 @@ namespace Spyro_Editor.Binary.Level
 
             if (game != Game.Spyro1)
             {
-                StartSection(reader);
                 // camera paths section
-                EndSection(reader);
 
-                LevelSounds = new byte[8];
-                for (int i = 0; i < LevelSounds.Length; i++)
-                {
-                    LevelSounds[i] = reader.ReadByte();
-                }
+                //LevelSounds = new byte[32];
+                //for (int i = 0; i < LevelSounds.Length; i++)
+                //{
+                //    LevelSounds[i] = reader.ReadByte();
+                //}
             }
 
             // sounds section
