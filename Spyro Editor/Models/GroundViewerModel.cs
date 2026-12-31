@@ -19,6 +19,7 @@ namespace Spyro_Editor.Models
     {
         private List<GroundPartModel> AllParts = [];
         public Vector3 Centroid;
+        public GroundPartModel? SelectedPart;
         public ObservableCollection<GroundPartModel> VisibleParts = new();
         public ObservableCollection<PartListItem> ListItems = new();
         private DiffuseMaterialCollection Materials = new();
@@ -38,6 +39,7 @@ namespace Spyro_Editor.Models
 
         public async Task Load(Level level, Game game)
         {
+            SelectedPart = null;
             VisibleParts.Clear();
             AllParts.Clear();
             ListItems.Clear();
@@ -91,8 +93,22 @@ namespace Spyro_Editor.Models
             }
         }
 
+        public void SelectPart(int? id)
+        {
+            if (SelectedPart is not null)
+            {
+                SelectedPart.IsSelected = false;
+            }
+            SelectedPart = AllParts.Find(p => p.Id == id);
+            if (SelectedPart is not null)
+            {
+                SelectedPart.IsSelected = true;
+            }
+        }
+
         public void Close()
         {
+            SelectedPart = null;
             foreach (GroundPartModel partModel in AllParts)
             {
                 foreach (var m in partModel.LowMeshes)

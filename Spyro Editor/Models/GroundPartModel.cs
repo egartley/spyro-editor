@@ -22,6 +22,22 @@ namespace Spyro_Editor.Models
             get;
             set { field = value; OnPropertyChanged(nameof(Meshes)); }
         }
+        public bool IsSelected
+        {
+            get;
+            set
+            {
+                field = value;
+                foreach (GroundPartMeshModel mesh in LowMeshes)
+                {
+                    mesh.IsSelected = value;
+                }
+                foreach (GroundPartMeshModel mesh in HighMeshes)
+                {
+                    mesh.IsSelected = value;
+                }
+            }
+        }
         public ObservableCollection<GroundPartMeshModel> Meshes => IsLowLOD ? LowMeshes : HighMeshes;
         private Vector3Collection LowVertices = new Vector3Collection();
         private IntCollection LowIndices = new IntCollection();
@@ -68,7 +84,7 @@ namespace Spyro_Editor.Models
                     PushLowTriangle(poly[1], poly[2], poly[3], poly[5], poly[6], poly[7], part.LowVertices, part.LowColors);
                 }
             }
-            LowMeshes.Add(new GroundPartMeshModel(lowMaterial, new MeshGeometry3D()
+            LowMeshes.Add(new GroundPartMeshModel(id, lowMaterial, new MeshGeometry3D()
             {
                 Positions = LowVertices,
                 Colors = LowColors,
@@ -130,7 +146,7 @@ namespace Spyro_Editor.Models
             }
             foreach ((byte key, HighMeshBuffers buffers) in HighBuffers)
             {
-                HighMeshes.Add(new GroundPartMeshModel(materials[key],
+                HighMeshes.Add(new GroundPartMeshModel(id, materials[key],
                     new MeshGeometry3D()
                     {
                         Positions = buffers.Vertices,

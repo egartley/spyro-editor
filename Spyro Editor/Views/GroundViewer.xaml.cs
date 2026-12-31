@@ -27,6 +27,7 @@ namespace Spyro_Editor.Views
         private const float KeyMoveDrag = 0.8f;
         private const float KeyMoveThreshold = 0.1f;
         private const float MouseLookSpeed = 500.0f;
+        private const double ClickThreshold = 4.0;
         private readonly string[] LODLevels = { Enum.GetName(typeof(LODLevel), LODLevel.High)!, Enum.GetName(typeof(LODLevel), LODLevel.Low)! };
         private readonly GroundViewerModel Model;
         private readonly Stopwatch MoveTimer = new();
@@ -35,6 +36,9 @@ namespace Spyro_Editor.Views
         private Vector3 LinearMoveDir;
         private Vector2 MouseDelta;
         private Windows.Foundation.Point? LastPointerPosition;
+        private Windows.Foundation.Point PressPosition;
+        private bool IsClick;
+        private bool IsRightClick;
         private bool AreBothButtonsPressed;
         private bool IsClosed;
 
@@ -111,6 +115,9 @@ namespace Spyro_Editor.Views
             PointerPoint point = e.GetCurrentPoint(Viewport);
             Viewport.CapturePointer(e.Pointer);
             LastPointerPosition = point.Position;
+            PressPosition = point.Position;
+            IsClick = point.Properties.IsLeftButtonPressed != point.Properties.IsRightButtonPressed && !point.Properties.IsMiddleButtonPressed;
+            IsRightClick = point.Properties.IsRightButtonPressed;
             AreBothButtonsPressed = point.Properties.IsLeftButtonPressed && point.Properties.IsRightButtonPressed;
         }
 
@@ -124,22 +131,34 @@ namespace Spyro_Editor.Views
             MouseDelta.X += (float)(point.Position.X - last.X);
             MouseDelta.Y += (float)(point.Position.Y - last.Y);
             LastPointerPosition = point.Position;
+            double distance = Math.Sqrt(Math.Pow(point.Position.X - PressPosition.X, 2) + Math.Pow(point.Position.Y - PressPosition.Y, 2));
             AreBothButtonsPressed = point.Properties.IsLeftButtonPressed && point.Properties.IsRightButtonPressed;
+            if (distance > ClickThreshold || AreBothButtonsPressed || point.Properties.IsMiddleButtonPressed)
+            {
+                IsClick = false;
+            }
         }
 
         private void Viewport_PointerReleased(object sender, PointerRoutedEventArgs e)
         {
             PointerPoint point = e.GetCurrentPoint(Viewport);
+            bool isClick = IsClick;
+            IsClick = false;
             AreBothButtonsPressed = false;
             if (!point.Properties.IsLeftButtonPressed && !point.Properties.IsRightButtonPressed && !point.Properties.IsMiddleButtonPressed)
             {
                 Viewport.ReleasePointerCapture(e.Pointer);
                 LastPointerPosition = null;
             }
+            if (isClick && SelectPartAt(point.Position) && IsRightClick)
+            {
+                ShowPartMenu(Viewport, point.Position);
+            }
         }
 
         private void Viewport_PointerCaptureLost(object sender, PointerRoutedEventArgs e)
         {
+            IsClick = false;
             AreBothButtonsPressed = false;
             LastPointerPosition = null;
         }
@@ -150,11 +169,33 @@ namespace Spyro_Editor.Views
             KeyMoveSpeed = Math.Clamp(KeyMoveSpeed + Math.Sign(delta) * 4.0f, 1.0f, 200.0f);
         }
 
+        private bool SelectPartAt(Windows.Foundation.Point position)
+        {
+            foreach (var hit in Viewport.FindHits(position))
+            {
+                if (hit.ModelHit is MeshGeometryModel3D { DataContext: GroundPartMeshModel mesh })
+                {
+                    // part ids match list indices
+                    PartListItems.Select(mesh.PartId);
+                    PartListItems.StartBringItemIntoView(mesh.PartId, new BringIntoViewOptions());
+                    return true;
+                }
+            }
+            PartListItems.DeselectAll();
+            return false;
+        }
+
+        private void ShowPartMenu(UIElement target, Windows.Foundation.Point position)
+        {
+            HidePartMenuItem.IsEnabled = PartListItems.SelectedItem is PartListItem { IsVisible: true };
+            PartMenu.ShowAt(target, position);
+        }
+
         private void CompositionTarget_Rendering(object? sender, object e)
         {
             float frames = (float)MoveTimer.Elapsed.TotalSeconds * 60.0f;
             MoveTimer.Restart();
-            bool isActive = GetForegroundWindow() == WindowHandle;
+            bool isActive = GetForegroundWindow() == WindowHandle && !PartMenu.IsOpen;
             bool isFast = isActive && IsKeyDown(VirtualKey.Shift);
             float cap = KeyMoveSpeed * (isFast ? KeyMoveFastMult : 1.0f);
             float velocity = cap * LinearMoveAcceleration;
@@ -189,6 +230,38 @@ namespace Spyro_Editor.Views
                 SharpDX.Matrix rotation = SharpDX.Matrix.RotationAxis(right, pitch) * SharpDX.Matrix.RotationAxis(Vector3.UnitY, yaw);
                 camera.LookDirection = Vector3.TransformNormal(camera.LookDirection, rotation);
                 camera.UpDirection = Vector3.TransformNormal(camera.UpDirection, rotation);
+            }
+        }
+
+        private void PartListItems_SelectionChanged(ItemsView sender, ItemsViewSelectionChangedEventArgs e)
+        {
+            Model.SelectPart((PartListItems.SelectedItem as PartListItem)?.Id);
+        }
+
+        private void PartListItems_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
+        {
+            if (e.Key is VirtualKey.Up or VirtualKey.Down or VirtualKey.Left or VirtualKey.Right)
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void PartListItem_RightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            if (sender is ItemContainer { Tag: PartListItem part } container)
+            {
+                PartListItems.Select(part.Id);
+                ShowPartMenu(container, e.GetPosition(container));
+                e.Handled = true;
+            }
+        }
+
+        private void HidePartMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (PartListItems.SelectedItem is PartListItem part)
+            {
+                part.IsVisible = false;
+                Model.UpdateMeshVisibility(part.Id, false);
             }
         }
 

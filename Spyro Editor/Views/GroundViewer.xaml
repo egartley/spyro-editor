@@ -10,15 +10,19 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
     <Page.Resources>
+        <MenuFlyout x:Name="PartMenu">
+            <MenuFlyoutItem x:Name="HidePartMenuItem" Text="Hide" Click="HidePartMenuItem_Click" />
+            <MenuFlyoutItem x:Name="EditPartMenuItem" Text="Edit..." IsEnabled="False" />
+        </MenuFlyout>
         <DataTemplate x:Key="GroundPartSubMeshTemplate" x:DataType="model:GroundPartMeshModel">
-            <helix:MeshGeometryModel3D Geometry="{x:Bind Mesh}" Material="{x:Bind Material}" />
+            <helix:MeshGeometryModel3D Geometry="{x:Bind Mesh}" Material="{x:Bind Material}" PostEffects="{x:Bind PostEffects, Mode=OneWay}" />
         </DataTemplate>
         <DataTemplate x:Key="GroundPartMeshTemplate" x:DataType="model:GroundPartModel">
             <helix:ItemsModel3D ItemsSource="{x:Bind Meshes, Mode=OneWay}" ItemTemplate="{StaticResource GroundPartSubMeshTemplate}" />
         </DataTemplate>
         <DataTemplate x:Key="PartListItemTemplate" x:DataType="model:PartListItem">
-            <ItemContainer>
-                <StackPanel Orientation="Horizontal">
+            <ItemContainer Tag="{x:Bind}" RightTapped="PartListItem_RightTapped">
+                <StackPanel Orientation="Horizontal" Padding="12,0,12,0">
                     <CheckBox Padding="12" IsChecked="{x:Bind IsVisible, Mode=TwoWay}" Content="{x:Bind Id}" DataContext="{x:Bind}" Click="PartListItemCheckBox_Click" />
                 </StackPanel>
             </ItemContainer>
@@ -35,10 +39,11 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <helix:Viewport3DX x:Name="Viewport" Margin="0,0,0,12" FrameRate="60.0" IsInertiaEnabled="False" IsZoomEnabled="False" ShowViewCube="False"
+            <helix:Viewport3DX x:Name="Viewport" Margin="0,0,0,12" FrameRate="60.0" IsInertiaEnabled="False" IsZoomEnabled="False" ShowViewCube="False" EnableMouseButtonHitTest="False"
                                PointerPressed="Viewport_PointerPressed" PointerMoved="Viewport_PointerMoved" PointerReleased="Viewport_PointerReleased"
                                PointerCaptureLost="Viewport_PointerCaptureLost" PointerWheelChanged="Viewport_PointerWheelChanged">
                 <helix:ItemsModel3D ItemsSource="{x:Bind Model.VisibleParts}" ItemTemplate="{StaticResource GroundPartMeshTemplate}" />
+                <helix:PostEffectMeshBorderHighlight EffectName="{x:Bind model:GroundPartMeshModel.SelectionEffect}" Color="Yellow" NumberOfBlurPass="2" />
             </helix:Viewport3DX>
             <Grid Grid.Row="1" Padding="8" CornerRadius="4" Background="{ThemeResource SystemControlBackgroundChromeBlackLowBrush}">
                 <Grid.ColumnDefinitions>
@@ -51,12 +56,12 @@
             </Grid>
         </Grid>
         
-        <Grid Grid.Column="1" Margin="12,0,0,0" Padding="12" CornerRadius="4" Background="{ThemeResource SystemControlBackgroundChromeBlackLowBrush}">
+        <Grid Grid.Column="1" Margin="12,0,0,0" CornerRadius="4" Background="{ThemeResource SystemControlBackgroundChromeBlackLowBrush}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <Grid>
+            <Grid Padding="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -67,7 +72,8 @@
                     <Button x:Name="HideAllPartsButton" Margin="12,0,0,0" Content="Hide All" Click="HideAllPartsButton_Click" />
                 </StackPanel>
             </Grid>
-            <ItemsView x:Name="PartListItems" Grid.Row="1" Margin="0,12,0,0" ItemsSource="{x:Bind Model.ListItems}" ItemTemplate="{StaticResource PartListItemTemplate}" IsItemInvokedEnabled="False" SelectionMode="None" />
+            <ItemsView x:Name="PartListItems" Grid.Row="1" ItemsSource="{x:Bind Model.ListItems}" ItemTemplate="{StaticResource PartListItemTemplate}" IsItemInvokedEnabled="False" SelectionMode="Single"
+                       SelectionChanged="PartListItems_SelectionChanged" PreviewKeyDown="PartListItems_PreviewKeyDown" />
         </Grid>
     </Grid>
 </Page>
