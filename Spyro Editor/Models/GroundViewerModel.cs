@@ -8,9 +8,7 @@ using Spyro_Editor.Rendering;
 using Spyro_Editor.Utils;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
 namespace Spyro_Editor.Models
@@ -127,20 +125,13 @@ namespace Spyro_Editor.Models
         }
     }
 
-    public class PartListItem : INotifyPropertyChanged
+    public class PartListItem : ObservableModel
     {
         public int Id;
         public bool IsVisible
         {
             get;
             set { field = value; OnPropertyChanged(); }
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        protected void OnPropertyChanged([CallerMemberName] string? name = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
 }

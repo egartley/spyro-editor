@@ -1,10 +1,8 @@
 ﻿using Spyro_Editor.Binary;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
 
 namespace Spyro_Editor.Models
 {
-    public class OverviewModel : INotifyPropertyChanged
+    public class OverviewModel : ObservableModel
     {
         public int PartCount
         {
@@ -37,8 +35,6 @@ namespace Spyro_Editor.Models
             set { field = value; OnPropertyChanged(); }
         }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-
         public void Load(Subfile subfile)
         {
             Title = $"Subfile {subfile.Id}";
@@ -54,11 +50,6 @@ namespace Spyro_Editor.Models
             {
                 DetectedLevel = "(None)";
             }
-        }
-
-        protected void OnPropertyChanged([CallerMemberName] string? name = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
 }

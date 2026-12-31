@@ -1,11 +1,9 @@
 ﻿using HelixToolkit.SharpDX.Core;
 using HelixToolkit.WinUI;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
 
 namespace Spyro_Editor.Models
 {
-    public class GroundPartMeshModel : INotifyPropertyChanged
+    public class GroundPartMeshModel : ObservableModel
     {
         public const string SelectionEffect = "selection";
         public int PartId;
@@ -23,13 +21,6 @@ namespace Spyro_Editor.Models
             PartId = partId;
             Material = material;
             Mesh = mesh;
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        protected void OnPropertyChanged([CallerMemberName] string? name = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
 }

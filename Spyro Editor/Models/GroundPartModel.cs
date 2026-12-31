@@ -6,12 +6,10 @@ using Spyro_Editor.Binary.Level;
 using Spyro_Editor.Binary.Level.Data;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
 
 namespace Spyro_Editor.Models
 {
-    public class GroundPartModel : INotifyPropertyChanged
+    public class GroundPartModel : ObservableModel
     {
         public int Id;
         public Vector3 Centroid;
@@ -201,13 +199,6 @@ namespace Spyro_Editor.Models
                 buffers.Indices.Add(buffers.Indices.Count);
                 buffers.UVs.Add(new Vector2(u[i][0], u[i][1]));
             }
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        protected void OnPropertyChanged([CallerMemberName] string? name = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
 }
