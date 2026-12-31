@@ -1,10 +1,12 @@
-﻿using SharpDX;
+﻿using Spyro_Editor.Binary;
+using Spyro_Editor.Binary.Level;
 using Spyro_Editor.Binary.Level.Data;
+using Spyro_Editor.Constants;
 using Spyro_Editor.Utils;
 
-namespace Spyro_Editor.Binary.Level
+namespace Spyro_Editor.Models
 {
-    public class Texture
+    public class TextureModel
     {
         public const byte LOD_SIZE = 32;
         public const byte MID_SIZE = 32;
@@ -16,12 +18,9 @@ namespace Spyro_Editor.Binary.Level
         public byte[] RGBA_COR;
         public byte[] RGBA_SPR = [];
         public byte[] RGBA_TNY = [];
-        public Color4[] COR;
-        public TextureHeader Header;
 
-        public Texture(VRAM vram, TextureHeader lod, TextureHeader mid, TextureHeader[] cor)
+        public TextureModel(VRAM vram, TextureHeader lod, TextureHeader mid, TextureHeader[] cor)
         {
-            Header = mid;
             RGBA_LOD = TextureDecode.Rotate(TextureDecode.Decode(vram, lod), lod);
             RGBA_MID = TextureDecode.Rotate(TextureDecode.Decode(vram, mid), mid);
 
@@ -31,14 +30,9 @@ namespace Spyro_Editor.Binary.Level
                 quarterImages[i] = TextureDecode.Rotate(TextureDecode.Decode(vram, cor[i]), cor[i]);
             }
             RGBA_COR = ArrayHelpers.CombineCorners(quarterImages[0], quarterImages[1], quarterImages[2], quarterImages[3], 32);
-            COR = new Color4[RGBA_COR.Length / 4];
-            for (int i = 0; i < COR.Length; i++)
-            {
-                COR[i] = new Color4(RGBA_COR[i * 4] / 255.0f, RGBA_COR[(i * 4) + 1] / 255.0f, RGBA_COR[(i * 4) + 2] / 255.0f, 1.0f);
-            }
         }
 
-        public Texture(VRAM vram, TextureHeader lod, TextureHeader mid, TextureHeader[] cor, TextureHeader spr, TextureHeader[] tny) : this(vram, lod, mid, cor)
+        public TextureModel(VRAM vram, TextureHeader lod, TextureHeader mid, TextureHeader[] cor, TextureHeader spr, TextureHeader[] tny) : this(vram, lod, mid, cor)
         {
             RGBA_SPR = TextureDecode.Rotate(TextureDecode.Decode(vram, spr), spr);
 
@@ -52,6 +46,25 @@ namespace Spyro_Editor.Binary.Level
             byte[] bottomLeft = ArrayHelpers.CombineCorners(partImages[8], partImages[9], partImages[12], partImages[13], 16);
             byte[] bottomRight = ArrayHelpers.CombineCorners(partImages[10], partImages[11], partImages[14], partImages[15], 16);
             RGBA_TNY = ArrayHelpers.CombineCorners(topLeft, topRight, bottomLeft, bottomRight, 32);
+        }
+
+        public static TextureModel[] LoadAll(LevelSubfile level, Game game)
+        {
+            VRAM vram = level.VRAM!;
+            TextureTable table = level.Data!.TextureTable!;
+            TextureModel[] textures = new TextureModel[table.Count];
+            for (int i = 0; i < textures.Length; i++)
+            {
+                if (game == Game.Spyro1)
+                {
+                    textures[i] = new TextureModel(vram, table.LOD[i], table.MID[i], table.COR[i], table.SPR[i], table.TNY[i]);
+                }
+                else
+                {
+                    textures[i] = new TextureModel(vram, table.LOD[i], table.MID[i], table.COR[i]);
+                }
+            }
+            return textures;
         }
     }
 }

@@ -5,6 +5,5 @@
 - Metal texture, others?
 - Transparency handling
 - Handle parsing of non-regular level files
-- Move textures out of level data parsing (i.e. not have silver data in parsing classes?)
 
 ...and all else

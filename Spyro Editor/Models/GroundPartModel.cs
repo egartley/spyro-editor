@@ -2,7 +2,6 @@
 using HelixToolkit.WinUI;
 using SharpDX;
 using Spyro_Editor.Constants;
-using Spyro_Editor.Binary.Level;
 using Spyro_Editor.Binary.Level.Data;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -55,7 +54,7 @@ namespace Spyro_Editor.Models
             public Vector2Collection UVs = new Vector2Collection();
         }
 
-        public GroundPartModel(Part part, int id, Texture[] textures, Material[] materials, Material lowMaterial, Game game)
+        public GroundPartModel(Part part, int id, TextureTable textureTable, Material[] materials, Material lowMaterial, Game game)
         {
             Id = id;
             foreach (int[] poly in part.LowPolys)
@@ -91,7 +90,7 @@ namespace Spyro_Editor.Models
             foreach (HighPolygon poly in part.HighPolys)
             {
                 byte textureIndex = poly.TextureIndex;
-                if (textureIndex < 0 || textureIndex >= textures.Length)
+                if (textureIndex < 0 || textureIndex >= textureTable.Count)
                 {
                     continue;
                 }
@@ -117,7 +116,7 @@ namespace Spyro_Editor.Models
                 {
                     if (isTriangle)
                     {
-                        byte rot = (byte)((textures[textureIndex].Header.Rotation - poly.Rotation) & 3);
+                        byte rot = (byte)((textureTable.MID[textureIndex].Rotation - poly.Rotation) & 3);
                         byte[][] seq = [a, b, c, d];
                         a = seq[rot & 3];
                         b = seq[(rot + 1) & 3];

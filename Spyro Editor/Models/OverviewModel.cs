@@ -42,7 +42,7 @@ namespace Spyro_Editor.Models
             if (subfile.Level is not null)
             {
                 PartCount = subfile.Level.Data!.Ground!.Parts.Length;
-                TextureCount = subfile.Level.Data!.Textures!.Length;
+                TextureCount = (int)subfile.Level.Data!.TextureTable!.Count;
                 MobyInstanceCount = subfile.Level.Scene!.MobyInstances!.Length;
                 DetectedLevel = subfile.DisplayName.Split("- ")[1];
             }

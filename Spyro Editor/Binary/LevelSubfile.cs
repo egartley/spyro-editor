@@ -1,14 +1,16 @@
-﻿using Spyro_Editor.Constants;
+﻿using Spyro_Editor.Binary.Level;
+using Spyro_Editor.Constants;
 using Spyro_Editor.Interfaces;
 using System.IO;
 
-namespace Spyro_Editor.Binary.Level
+namespace Spyro_Editor.Binary
 {
-    public class Level : IBinaryObject
+    public class LevelSubfile : IBinaryObject
     {
         private readonly uint[] NUM_SUBFILES = { 10, 4, 18 };
         private readonly uint[] OFFSET_MODELS = { 0x50, 0x40, 0xA0 };
         private readonly uint[] OFFSET_CLASSES = { 0x150, 0x140, 0x1A0 };
+        public VRAM? VRAM;
         public LevelData? Data;
         public LevelScene? Scene;
 
@@ -37,15 +39,15 @@ namespace Spyro_Editor.Binary.Level
             }
 
             reader.BaseStream.Seek(subfiles[0][0], SeekOrigin.Begin);
-            VRAM vram = new VRAM();
-            vram.Read(reader, game);
+            VRAM = new VRAM();
+            VRAM.Read(reader, game);
             if (game == Game.Spyro2)
             {
-                vram.ApplyFontStripFix();
+                VRAM.ApplyFontStripFix();
             }
 
             reader.BaseStream.Seek(subfiles[1][0], SeekOrigin.Begin);
-            Data = new LevelData(vram);
+            Data = new LevelData();
             Data.Read(reader, game);
 
             // moby models here, pass in offsets and class ids (s3 needs special handling)

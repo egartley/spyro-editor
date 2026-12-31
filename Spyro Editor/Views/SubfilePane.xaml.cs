@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using Spyro_Editor.Contexts;
 using Spyro_Editor.Binary;
+using Spyro_Editor.Utils;
 using System;
 using System.Threading.Tasks;
 
@@ -36,7 +37,7 @@ namespace Spyro_Editor.Views
                 {
                     return;
                 }
-                await Subfile.WriteTemp(wadPath);
+                await SubfileTempFile.Write(Subfile, wadPath);
                 if (Subfile.Type != Constants.SubfileType.Level)
                 {
                     HelixViewSelectorItem.Visibility = Visibility.Collapsed;
@@ -45,7 +46,7 @@ namespace Spyro_Editor.Views
                 }
                 else
                 {
-                    await Subfile.LoadLevel();
+                    await Subfile.LoadLevel(await SubfileTempFile.Read(Subfile));
                 }
             }
             catch (Exception)
@@ -69,7 +70,8 @@ namespace Spyro_Editor.Views
             await LoadTask;
             if (Subfile is not null)
             {
-                await Subfile.DeleteTemp();
+                Subfile.Level = null;
+                await SubfileTempFile.Delete(Subfile);
             }
         }
 

@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Spyro_Editor.Contexts;
 using Spyro_Editor.Binary;
+using Spyro_Editor.Utils;
 using Spyro_Editor.Views;
 using Spyro_Editor.Views.Dialogs;
 using System;
@@ -53,7 +54,7 @@ namespace Spyro_Editor
             await SubfilePane.PendingClose;
             try
             {
-                await Subfile.DeleteTempFolder();
+                await SubfileTempFile.DeleteFolder();
             }
             catch (Exception)
             {

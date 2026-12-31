@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using Microsoft.Windows.Storage.Pickers;
 using Spyro_Editor.Contexts;
-using Spyro_Editor.Binary.Level;
 using Spyro_Editor.Models;
 using System;
 using System.Collections.Generic;
@@ -16,7 +15,7 @@ namespace Spyro_Editor.Views
     public sealed partial class TextureGallery : Page
     {
         private WindowId? WindowId;
-        private Texture[]? Textures;
+        private bool IsClosed;
         public TextureGalleryModel Model;
 
         public TextureGallery()
@@ -25,22 +24,33 @@ namespace Spyro_Editor.Views
             Model = new TextureGalleryModel();
         }
 
-        protected override void OnNavigatedTo(NavigationEventArgs e)
+        protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             if (e.Parameter is SubfileContext context)
             {
                 WindowId = context.WindowId;
-                Textures = context.Subfile.Level!.Data!.Textures!;
-                Model.Load(Textures);
+                try
+                {
+                    await Model.Load(context.Subfile.Level!, context.Subfile.Game);
+                }
+                catch (Exception)
+                {
+                    return;
+                }
+                if (IsClosed)
+                {
+                    // navigated away mid-load
+                    Model.Close();
+                    return;
+                }
             }
             base.OnNavigatedTo(e);
         }
 
         protected override void OnNavigatedFrom(NavigationEventArgs e)
         {
-            Model.Items.Clear();
-            Model.DetailGroupItems.Clear();
-            Textures = [];
+            IsClosed = true;
+            Model.Close();
             base.OnNavigatedFrom(e);
         }
 
@@ -48,7 +58,7 @@ namespace Spyro_Editor.Views
         {
             if (e.ClickedItem is TextureGalleryItem item)
             {
-                Model.LoadDetails(Textures![item.Index], item.Index);
+                Model.LoadDetails(item.Index);
             }
         }
 

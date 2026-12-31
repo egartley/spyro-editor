@@ -1,19 +1,17 @@
 ﻿using Spyro_Editor.Binary.Level.Data;
 using Spyro_Editor.Constants;
 using Spyro_Editor.Interfaces;
-using System;
 using System.IO;
 
 namespace Spyro_Editor.Binary.Level
 {
-    public class LevelData(VRAM vram) : IBinaryObject
+    public class LevelData : IBinaryObject
     {
         private long ret;
         private uint SectionSize;
-        private VRAM VRAM = vram;
         public int[] WaterColor = [0, 0, 0];
         public byte[] LevelSounds = [];
-        public Texture[] Textures = Array.Empty<Texture>();
+        public TextureTable? TextureTable;
         public Ground? Ground;
         public VisibilityS1? VisibilityS1;
         public VisibilityS2? GroundVisibilityS2;
@@ -24,20 +22,8 @@ namespace Spyro_Editor.Binary.Level
         {
             // texture section
             StartSection(reader);
-            TextureTable textureTable = new TextureTable();
-            textureTable.Read(reader, game);
-            Textures = new Texture[textureTable.Count];
-            for (int i = 0; i < textureTable.Count; i++)
-            {
-                if (game == Game.Spyro1)
-                {
-                    Textures[i] = new Texture(VRAM, textureTable.LOD[i], textureTable.MID[i], textureTable.COR[i], textureTable.SPR[i], textureTable.TNY[i]);
-                }
-                else
-                {
-                    Textures[i] = new Texture(VRAM, textureTable.LOD[i], textureTable.MID[i], textureTable.COR[i]);
-                }
-            }
+            TextureTable = new TextureTable();
+            TextureTable.Read(reader, game);
             EndSection(reader);
 
             // ground list

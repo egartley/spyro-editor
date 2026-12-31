@@ -61,7 +61,14 @@ namespace Spyro_Editor.Views
             if (e.Parameter is SubfileContext context)
             {
                 WindowHandle = Win32Interop.GetWindowFromWindowId(context.WindowId);
-                await Model.Load(context.Subfile.Level!, context.Subfile.Game);
+                try
+                {
+                    await Model.Load(context.Subfile.Level!, context.Subfile.Game);
+                }
+                catch (Exception)
+                {
+                    return;
+                }
                 if (IsClosed)
                 {
                     // navigated away mid-load

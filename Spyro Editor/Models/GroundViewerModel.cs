@@ -3,7 +3,6 @@ using HelixToolkit.WinUI;
 using SharpDX;
 using SharpDX.Direct3D11;
 using Spyro_Editor.Constants;
-using Spyro_Editor.Binary.Level;
 using Spyro_Editor.Rendering;
 using Spyro_Editor.Utils;
 using System.Collections.Generic;
@@ -11,6 +10,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Spyro_Editor.Binary;
 
 namespace Spyro_Editor.Models
 {
@@ -41,7 +41,7 @@ namespace Spyro_Editor.Models
             }
         }
 
-        public async Task Load(Level level, Game game)
+        public async Task Load(LevelSubfile level, Game game)
         {
             SelectedPart = null;
             VisibleParts.Clear();
@@ -52,22 +52,23 @@ namespace Spyro_Editor.Models
             sampler.AddressU = TextureAddressMode.Clamp;
             sampler.AddressV = TextureAddressMode.Clamp;
             sampler.Filter = Filter.MinMagPointMipLinear;
-            foreach (Texture texture in level.Data!.Textures!)
+            TextureModel[] textures = await Task.Run(() => TextureModel.LoadAll(level, game));
+            foreach (TextureModel texture in textures)
             {
                 Materials.Add(new PS1DiffuseMaterial()
                 {
-                    DiffuseMap = new TextureModel(texture.COR, Texture.COR_SIZE, Texture.COR_SIZE),
+                    DiffuseMap = new HelixToolkit.SharpDX.Core.TextureModel(ArrayHelpers.ConvertRGBAToOpaqueColor4(texture.RGBA_COR), TextureModel.COR_SIZE, TextureModel.COR_SIZE),
                     DiffuseMapSampler = sampler
                 });
             }
-            // only the geometry is built off the UI thread
+            // materials have to be created on the UI thread, geometry doesn't
             Material[] materials = [.. Materials];
             GroundPartModel[] parts = await Task.Run(() =>
             {
                 GroundPartModel[] built = new GroundPartModel[level.Data!.Ground!.Parts.Length];
                 for (int i = 0; i < built.Length; i++)
                 {
-                    built[i] = new GroundPartModel(level.Data!.Ground.Parts[i], i, level.Data!.Textures!, materials, LowMaterial, game);
+                    built[i] = new GroundPartModel(level.Data!.Ground.Parts[i], i, level.Data!.TextureTable!, materials, LowMaterial, game);
                 }
                 return built;
             });

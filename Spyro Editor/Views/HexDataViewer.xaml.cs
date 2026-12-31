@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Navigation;
 using Microsoft.Windows.Storage.Pickers;
 using Spyro_Editor.Contexts;
 using Spyro_Editor.Binary;
+using Spyro_Editor.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -28,9 +29,9 @@ public sealed partial class HexDataViewer : Page
     public async Task Load()
     {
         HexViewer.Clear();
-        byte[] buffer = await Subfile!.GetBuffer(false);
+        byte[] buffer = await SubfileTempFile.Read(Subfile!);
         HexViewer.LoadBytes(buffer);
-        TotalSizeText.Text = $"Size: {ToPrettySize(Subfile.Size)}";
+        TotalSizeText.Text = $"Size: {ToPrettySize(Subfile!.Size)}";
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)
@@ -62,7 +63,7 @@ public sealed partial class HexDataViewer : Page
         var file = await savePicker.PickSaveFileAsync();
         if (file is not null && Subfile is not null)
         {
-            byte[] buffer = await Subfile.GetBuffer(false);
+            byte[] buffer = await SubfileTempFile.Read(Subfile);
             await File.WriteAllBytesAsync(file.Path, buffer);
         }
     }
