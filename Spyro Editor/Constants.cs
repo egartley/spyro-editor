@@ -24,6 +24,35 @@ namespace Spyro_Editor.Constants
         Other
     }
 
+    public enum CollisionSurfaceTypeS1
+    {
+        DAMAGE,
+        UNUSED_1,
+        UNUSED_2,
+        UNUSED_3,
+        SUPERCHARGE,
+        BARRIER,
+        PORTAL,
+        ELECTRIC
+    }
+
+    public enum CollisionSurfaceTypeS2
+    {
+        DAMAGE,
+        DAMAGE_UNUSED,
+        SUPERCHARGE,
+        UNSET_HITS,
+        ICE,
+        BARRIER,
+        PORTAL,
+        DAMAGE_THROW,
+        LADDER,
+        RAMP,
+        SLOPE,
+        SPECIAL_11,
+        LADDER_DAMAGE
+    }
+
     public static class GameNames
     {
         public static readonly string[] All =

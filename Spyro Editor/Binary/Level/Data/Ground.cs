@@ -8,32 +8,31 @@ namespace Spyro_Editor.Binary.Level.Data
     public class Ground : IBinaryObject
     {
         public Part[] Parts = [];
+        public MovingPart[] MovingParts = [];
 
         public void Read(BinaryReader reader, Game game)
         {
             long startPos = reader.BaseStream.Position;
-            uint partCount = reader.ReadUInt32();
 
-            long[] partOffsets = new long[partCount];
-            if (game == Game.Spyro1)
+            if (game != Game.Spyro1)
             {
-                for (int i = 0; i < partCount; i++)
+                uint movingPartsSize = reader.ReadUInt32();
+                uint movingPartCount = (movingPartsSize - 4) / 28;
+                MovingParts = new MovingPart[movingPartCount];
+                for (int i = 0; i < movingPartCount; i++)
                 {
-                    uint offset = reader.ReadUInt32();
-                    partOffsets[i] = startPos + offset;
+                    MovingPart part = new MovingPart();
+                    part.Read(reader, game);
+                    MovingParts[i] = part;
                 }
             }
-            else
+
+            uint partCount = reader.ReadUInt32();
+            long[] partOffsets = new long[partCount];
+            for (int i = 0; i < partCount; i++)
             {
-                reader.BaseStream.Seek(-4, SeekOrigin.Current);
-                reader.BaseStream.Seek(partCount, SeekOrigin.Current);
-                partCount = reader.ReadUInt32();
-                partOffsets = new long[partCount];
-                for (int i = 0; i < partCount; i++)
-                {
-                    uint offset = reader.ReadUInt32();
-                    partOffsets[i] = startPos + offset;
-                }
+                uint offset = reader.ReadUInt32();
+                partOffsets[i] = startPos + offset;
             }
 
             Parts = new Part[partCount];
@@ -47,9 +46,6 @@ namespace Spyro_Editor.Binary.Level.Data
         }
     }
 
-    /// <summary>
-    /// A part of the visible geometry of a level. Contains data for both LODs
-    /// </summary>
     public class Part : IBinaryObject
     {
         public short CenterX;
@@ -143,20 +139,94 @@ namespace Spyro_Editor.Binary.Level.Data
         }
     }
 
+    public class MovingPart : IBinaryObject
+    {
+        public short PartIndex;
+        public short GroupIndex;
+        public int[] Origin = [];
+        public int[] Center = [];
+
+        public void Read(BinaryReader reader, Game game)
+        {
+            PartIndex = reader.ReadInt16();
+            GroupIndex = reader.ReadInt16();
+            Origin = [reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()];
+            Center = [reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32()];
+        }
+    }
+
     public class HighPolygon : IBinaryObject
     {
-        // corner 3, 2, 1, 0
         public byte[] Vertex = [];
         public byte[] Color = [];
-        public uint Word08;
-        public uint Word0C;
+        public byte TextureIndex;
+        public byte Rotation; // triangles only
+        public byte Sort;
+        public bool IsFlipped;
+        public bool IsDoubleSided;
+        public int[] Neighbors = [0, 0, 0, 0];
+        public bool IsTranslucent; // s1 only
+        public bool IsUntextured; // s1 only
+        public bool HasFarColorChange; // s1 only
+        public bool NoSplit16; // s1 only
+        public bool NoSplit; // s1 only
 
         public void Read(BinaryReader reader, Game game)
         {
             Vertex = reader.ReadBytes(4);
             Color = reader.ReadBytes(4);
-            Word08 = reader.ReadUInt32();
-            Word0C = reader.ReadUInt32();
+            uint word08 = reader.ReadUInt32();
+            uint word0C = reader.ReadUInt32();
+            bool isTriangle = Vertex[0] == Vertex[1];
+
+            if (game == Game.Spyro1)
+            {
+                TextureIndex = (byte)(word08 & 127);
+                IsUntextured = (word08 & 255) == 255;
+                IsTranslucent = !IsUntextured && (word08 & 128) != 0;
+                HasFarColorChange = (word0C & 1) != 0;
+                IsFlipped = (word0C & 2) != 0;
+                IsDoubleSided = (word0C & 4) != 0;
+                Sort = (byte)((word0C >> 3) & 7);
+                NoSplit16 = (word0C & 64) != 0;
+                NoSplit = (word0C & 128) != 0;
+                Neighbors[0] = SignedNeighbor(word08 >> 20);
+                Neighbors[2] = SignedNeighbor(word0C >> 20);
+                if (isTriangle)
+                {
+                    Rotation = (byte)((word08 >> 8) & 3);
+                    Neighbors[1] = SignedNeighbor(word0C >> 8);
+                }
+                else
+                {
+                    Neighbors[1] = SignedNeighbor(word08 >> 8);
+                    Neighbors[3] = SignedNeighbor(word0C >> 8);
+                }
+            }
+            else
+            {
+                TextureIndex = (byte)(word0C & 127);
+                Sort = (byte)((word0C >> 7) & 7);
+                IsFlipped = (word0C & 1024) != 0;
+                IsDoubleSided = (word0C & 2048) != 0;
+                Neighbors[0] = (int)(word08 >> 19);
+                Neighbors[1] = (int)((word08 >> 6) & 8191);
+                if (isTriangle)
+                {
+                    Rotation = (byte)((word0C >> 12) & 3);
+                    Neighbors[2] = (int)(word08 & 63) | ((Color[0] >> 1) << 6);
+                }
+                else
+                {
+                    Neighbors[2] = (int)((word08 & 63) | (((word0C >> 12) & 127) << 6));
+                    Neighbors[3] = (int)(word0C >> 19);
+                }
+            }
+        }
+
+        private static int SignedNeighbor(uint bits)
+        {
+            return (int)(bits << 20) >> 20;
         }
     }
 }

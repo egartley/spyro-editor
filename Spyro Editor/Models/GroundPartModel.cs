@@ -76,13 +76,13 @@ namespace Spyro_Editor.Models
             }));
             foreach (HighPolygon poly in part.HighPolys)
             {
-                byte textureIndex = (byte)((game == Game.Spyro1 ? poly.Word08 : poly.Word0C) & 127);
+                byte textureIndex = poly.TextureIndex;
                 if (textureIndex < 0 || textureIndex >= textures.Length)
                 {
                     continue;
                 }
                 bool isTriangle = poly.Vertex[0] == poly.Vertex[1];
-                bool isInverse = game == Game.Spyro1 && (poly.Word0C & 2) == 0;
+                bool isInverse = game == Game.Spyro1 && !poly.IsFlipped;
                 byte[] a = TL;
                 byte[] b = TR;
                 byte[] c = BR;
@@ -92,7 +92,7 @@ namespace Spyro_Editor.Models
                     if (isTriangle)
                     {
                         byte[][] uvs = [TL, TR, BR, BL];
-                        byte[] perm = UVPerms[(poly.Word08 >> 8) & 3];
+                        byte[] perm = UVPerms[poly.Rotation];
                         a = uvs[perm[0]];
                         b = uvs[perm[1]];
                         c = uvs[perm[2]];
@@ -103,8 +103,7 @@ namespace Spyro_Editor.Models
                 {
                     if (isTriangle)
                     {
-                        byte rr = (byte)((poly.Word0C >> 12) & 3);
-                        byte rot = (byte)((textures[textureIndex].Header.Rotation - rr) & 3);
+                        byte rot = (byte)((textures[textureIndex].Header.Rotation - poly.Rotation) & 3);
                         byte[][] seq = [a, b, c, d];
                         a = seq[rot & 3];
                         b = seq[(rot + 1) & 3];
