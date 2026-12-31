@@ -8,12 +8,13 @@ using Spyro_Editor.Rendering;
 using Spyro_Editor.Utils;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 
 namespace Spyro_Editor.Models
 {
-    public partial class GroundViewerModel
+    public partial class GroundViewerModel : ObservableModel
     {
         private List<GroundPartModel> AllParts = [];
         public Vector3 Centroid;
@@ -22,6 +23,11 @@ namespace Spyro_Editor.Models
         public ObservableCollection<PartListItem> ListItems = new();
         private DiffuseMaterialCollection Materials = new();
         private VertColorMaterial LowMaterial = new();
+        public string? PartsTitle
+        {
+            get;
+            set { field = value; OnPropertyChanged(); }
+        }
         public bool IsLowLOD
         {
             get;
@@ -70,24 +76,34 @@ namespace Spyro_Editor.Models
                 m.IsLowLOD = IsLowLOD;
                 AllParts.Add(m);
                 VisibleParts.Add(m);
-                ListItems.Add(new PartListItem() { Id = m.Id, IsVisible = true });
+                PartListItem item = new PartListItem() { Id = m.Id, IsVisible = true };
+                item.PropertyChanged += PartListItem_PropertyChanged;
+                ListItems.Add(item);
             }
+            PartsTitle = $"Parts ({AllParts.Count})";
             Centroid = MathHelpers.MergeCentroids(AllParts.Select(p => p.Centroid));
         }
 
-        public void UpdateMeshVisibility(int id, bool setVisible)
+        private void PartListItem_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            bool isVisible = VisibleParts.Where(p => p.Id == id).Any();
-            if (setVisible)
+            if (sender is PartListItem item && e.PropertyName == nameof(PartListItem.IsVisible) && AllParts.Find(p => p.Id == item.Id) is GroundPartModel part)
             {
-                if (!isVisible)
+                if (item.IsVisible)
                 {
-                    VisibleParts.Add(AllParts.Find(p => p.Id == id)!);
+                    VisibleParts.Add(part);
+                }
+                else
+                {
+                    VisibleParts.Remove(part);
                 }
             }
-            else if (isVisible)
+        }
+
+        public void SetAllPartsVisible(bool isVisible)
+        {
+            foreach (PartListItem item in ListItems)
             {
-                VisibleParts.Remove(VisibleParts.Where(p => p.Id == id).First());
+                item.IsVisible = isVisible;
             }
         }
 
@@ -131,7 +147,14 @@ namespace Spyro_Editor.Models
         public bool IsVisible
         {
             get;
-            set { field = value; OnPropertyChanged(); }
+            set
+            {
+                if (field != value)
+                {
+                    field = value;
+                    OnPropertyChanged();
+                }
+            }
         }
     }
 }

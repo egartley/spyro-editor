@@ -69,7 +69,6 @@ namespace Spyro_Editor.Views
                     return;
                 }
                 Viewport.Camera.Position = Model.Centroid;
-                PartsPaneTitle.Text = $"Parts ({Model.VisibleParts.Count})";
             }
             CompositionTarget.Rendering += CompositionTarget_Rendering;
             base.OnNavigatedTo(e);
@@ -261,37 +260,17 @@ namespace Spyro_Editor.Views
             if (PartListItems.SelectedItem is PartListItem part)
             {
                 part.IsVisible = false;
-                Model.UpdateMeshVisibility(part.Id, false);
-            }
-        }
-
-        private void PartListItemCheckBox_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is CheckBox checkBox)
-            {
-                if (checkBox.DataContext is PartListItem part)
-                {
-                    Model.UpdateMeshVisibility(part.Id, part.IsVisible);
-                }
             }
         }
 
         private void ShowAllPartsButton_Click(object sender, RoutedEventArgs e)
         {
-            foreach(PartListItem item in Model.ListItems)
-            {
-                item.IsVisible = true;
-                Model.UpdateMeshVisibility(item.Id, true);
-            }
+            Model.SetAllPartsVisible(true);
         }
 
         private void HideAllPartsButton_Click(object sender, RoutedEventArgs e)
         {
-            foreach (PartListItem item in Model.ListItems)
-            {
-                item.IsVisible = false;
-                Model.UpdateMeshVisibility(item.Id, false);
-            }
+            Model.SetAllPartsVisible(false);
         }
 
         private void LODComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

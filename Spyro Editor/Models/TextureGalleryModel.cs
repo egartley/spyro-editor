@@ -6,10 +6,16 @@ using System.Runtime.InteropServices.WindowsRuntime;
 
 namespace Spyro_Editor.Models
 {
-    public class TextureGalleryModel
+    public class TextureGalleryModel : ObservableModel
     {
         public ObservableCollection<TextureGalleryItem> Items = new();
         public ObservableCollection<TextureDetailGroupItem> DetailGroupItems = new();
+        public bool HasDetails
+        {
+            get;
+            set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasNoDetails)); }
+        }
+        public bool HasNoDetails => !HasDetails;
 
         public void Load(Texture[] textures)
         {
@@ -34,6 +40,7 @@ namespace Spyro_Editor.Models
             {
                 DetailGroupItems.Add(new TextureDetailGroupItem(index, texture.RGBA_SPR, "SPR", Texture.SPR_SIZE, Texture.SPR_SIZE, "Unknown usage, same appearance as MID"));
             }
+            HasDetails = true;
         }
     }
 

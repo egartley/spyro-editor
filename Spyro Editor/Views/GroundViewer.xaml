@@ -23,7 +23,7 @@
         <DataTemplate x:Key="PartListItemTemplate" x:DataType="model:PartListItem">
             <ItemContainer Tag="{x:Bind}" RightTapped="PartListItem_RightTapped">
                 <StackPanel Orientation="Horizontal" Padding="12,0,12,0">
-                    <CheckBox Padding="12" IsChecked="{x:Bind IsVisible, Mode=TwoWay}" Content="{x:Bind Id}" DataContext="{x:Bind}" Click="PartListItemCheckBox_Click" />
+                    <CheckBox Padding="12" IsChecked="{x:Bind IsVisible, Mode=TwoWay}" Content="{x:Bind Id}" />
                 </StackPanel>
             </ItemContainer>
         </DataTemplate>
@@ -66,7 +66,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="PartsPaneTitle" VerticalAlignment="Center" Style="{ThemeResource BodyLargeStrongTextBlockStyle}" />
+                <TextBlock Text="{x:Bind Model.PartsTitle, Mode=OneWay}" VerticalAlignment="Center" Style="{ThemeResource BodyLargeStrongTextBlockStyle}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Button x:Name="ShowAllPartsButton" Content="Show All" Click="ShowAllPartsButton_Click" />
                     <Button x:Name="HideAllPartsButton" Margin="12,0,0,0" Content="Hide All" Click="HideAllPartsButton_Click" />

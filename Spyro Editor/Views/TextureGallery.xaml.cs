@@ -48,8 +48,6 @@ namespace Spyro_Editor.Views
         {
             if (e.ClickedItem is TextureGalleryItem item)
             {
-                NoTextureSelectedText.Visibility = Visibility.Collapsed;
-                DetailPanel.Visibility = Visibility.Visible;
                 Model.LoadDetails(Textures![item.Index], item.Index);
             }
         }

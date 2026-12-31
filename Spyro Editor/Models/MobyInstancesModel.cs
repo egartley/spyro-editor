@@ -3,9 +3,14 @@ using System.Collections.ObjectModel;
 
 namespace Spyro_Editor.Models
 {
-    public class MobyInstancesModel
+    public class MobyInstancesModel : ObservableModel
     {
         public ObservableCollection<MobyInstanceItem> Items = new();
+        public string? HeaderText
+        {
+            get;
+            set { field = value; OnPropertyChanged(); }
+        }
 
         public void Load(MobyInstance[] instances)
         {
@@ -14,6 +19,7 @@ namespace Spyro_Editor.Models
             {
                 Items.Add(new MobyInstanceItem(instance));
             }
+            HeaderText = $"All Instances ({Items.Count})";
         }
     }
 
