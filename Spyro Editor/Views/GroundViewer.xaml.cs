@@ -19,7 +19,7 @@ using Windows.UI.Core;
 
 namespace Spyro_Editor.Views
 {
-    public sealed partial class HelixViewer : Page
+    public sealed partial class GroundViewer : Page
     {
         private const float SceneMoveSpeedMult = 8.0f / 60.0f;
         private const float KeyMoveFastMult = 5.0f;
@@ -28,7 +28,7 @@ namespace Spyro_Editor.Views
         private const float KeyMoveThreshold = 0.1f;
         private const float MouseLookSpeed = 500.0f;
         private readonly string[] LODLevels = { Enum.GetName(typeof(LODLevel), LODLevel.High)!, Enum.GetName(typeof(LODLevel), LODLevel.Low)! };
-        private readonly HelixModel Model;
+        private readonly GroundViewerModel Model;
         private readonly Stopwatch MoveTimer = new();
         private IntPtr WindowHandle;
         private float KeyMoveSpeed = 60.0f;
@@ -41,10 +41,10 @@ namespace Spyro_Editor.Views
         [DllImport("user32.dll")]
         private static extern IntPtr GetForegroundWindow();
 
-        public HelixViewer()
+        public GroundViewer()
         {
             InitializeComponent();
-            Model = new HelixModel();
+            Model = new GroundViewerModel();
             LODComboBox.SelectedIndex = 0;
 
             Viewport.Camera = new PerspectiveCamera() { FarPlaneDistance = 1e6, NearPlaneDistance = 10 };

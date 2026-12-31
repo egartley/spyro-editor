@@ -15,7 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Views\Dialogs\OpenWADDialog.xaml" />
-    <None Remove="Views\HelixViewer.xaml" />
+    <None Remove="Views\GroundViewer.xaml" />
     <None Remove="Views\MobyInstances.xaml" />
     <None Remove="Views\SubfileOverview.xaml" />
     <None Remove="Views\TextureGallery.xaml" />
@@ -70,7 +70,7 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
-    <Page Update="Views\HelixViewer.xaml">
+    <Page Update="Views\GroundViewer.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

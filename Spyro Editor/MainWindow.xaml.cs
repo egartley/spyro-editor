@@ -84,6 +84,8 @@ namespace Spyro_Editor
                         wad = new WAD(reader, path, dialog.SelectedGame);
                     }
                 }
+                WADBrowser = new WADBrowser(this);
+                MainSplitView.Pane = WADBrowser;
                 WADBrowser.Load(wad);
                 SplitViewFrame.Navigate(typeof(GetStartedPane), new GetStartedContext(this, true));
                 CloseWADFlyoutItem.IsEnabled = true;

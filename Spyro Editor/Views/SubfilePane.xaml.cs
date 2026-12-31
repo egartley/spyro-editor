@@ -82,7 +82,7 @@ namespace Spyro_Editor.Views
                     pageType = typeof(SubfileOverview);
                     break;
                 case 1:
-                    pageType = typeof(HelixViewer);
+                    pageType = typeof(GroundViewer);
                     break;
                 case 2:
                     pageType = typeof(TextureGallery);

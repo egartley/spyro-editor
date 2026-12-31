@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace Spyro_Editor.Models
 {
-    public partial class HelixModel
+    public partial class GroundViewerModel
     {
         private List<GroundPartModel> AllParts = [];
         public Vector3 Centroid;
