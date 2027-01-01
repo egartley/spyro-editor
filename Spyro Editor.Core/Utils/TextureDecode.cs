@@ -94,7 +94,7 @@ namespace Spyro_Editor.Utils
                     rotated = Turn(Turn(rgba, reference.Size), reference.Size);
                     break;
                 case 3:
-                    rotated = Mirror(Flip(rgba, reference.Size), reference.Size);
+                    rotated = Turn(rgba, reference.Size);
                     break;
                 case 4:
                     rotated = Mirror(Turn(rgba, reference.Size), reference.Size);

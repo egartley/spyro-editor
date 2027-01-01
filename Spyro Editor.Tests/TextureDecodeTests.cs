@@ -108,22 +108,12 @@ namespace Spyro_Editor.Tests
         [InlineData(0, "ABCD")]
         [InlineData(1, "BDAC")]
         [InlineData(2, "DCBA")]
+        [InlineData(3, "CADB")]
         [InlineData(4, "ACBD")]
         [InlineData(5, "BADC")]
         [InlineData(6, "DBCA")]
         [InlineData(7, "CDAB")]
         public void Rotate(int rotation, string expected)
-        {
-            AssertRotation(rotation, expected);
-        }
-
-        [Fact(Skip = "Known bug: Rotate does a half turn for 3, should be a quarter turn right")]
-        public void Rotate_QuarterTurnRight()
-        {
-            AssertRotation(3, "CADB");
-        }
-
-        private static void AssertRotation(int rotation, string expected)
         {
             byte[] rgba = [.. "ABCD".SelectMany(c => Enumerable.Repeat((byte)c, 4))];
             byte[] rotated = TextureDecode.Rotate(rgba, GetHeader(0, 0, 2, 0, rotation));
