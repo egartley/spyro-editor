@@ -7,7 +7,7 @@ namespace Spyro_Editor.Binary.Level.Data
 {
     public class Ground : IBinaryObject
     {
-        public Part[] Parts = [];
+        public GroundPart[] Parts = [];
         public MovingPart[] MovingParts = [];
 
         public void Read(BinaryReader reader, Game game)
@@ -35,18 +35,18 @@ namespace Spyro_Editor.Binary.Level.Data
                 partOffsets[i] = startPos + offset;
             }
 
-            Parts = new Part[partCount];
+            Parts = new GroundPart[partCount];
             for (int i = 0; i < partCount; i++)
             {
                 reader.BaseStream.Seek(partOffsets[i], SeekOrigin.Begin);
-                Part part = new Part();
+                GroundPart part = new GroundPart();
                 part.Read(reader, game);
                 Parts[i] = part;
             }
         }
     }
 
-    public class Part : IBinaryObject
+    public class GroundPart : IBinaryObject
     {
         public short CenterX;
         public short CenterY;
@@ -95,8 +95,7 @@ namespace Spyro_Editor.Binary.Level.Data
             LowVertices = new int[LowVertexCount][];
             for (int i = 0; i < LowVertexCount; i++)
             {
-                byte[] bytes = reader.ReadBytes(4);
-                LowVertices[i] = GeometryDecode.DecodeVertex(bytes, game, OriginX, OriginY, OriginZ);
+                LowVertices[i] = GeometryDecode.DecodeVertex(reader.ReadBytes(4), game, OriginX, OriginY, OriginZ);
             }
 
             LowColors = new byte[LowColorCount][];
@@ -108,16 +107,14 @@ namespace Spyro_Editor.Binary.Level.Data
             LowPolys = new int[LowPolyCount][];
             for (int i = 0; i < LowPolyCount; i++)
             {
-                byte[] bytes = reader.ReadBytes(8);
-                LowPolys[i] = GeometryDecode.DecodeLowPoly(bytes, game);
+                LowPolys[i] = GeometryDecode.DecodeLowPoly(reader.ReadBytes(8), game);
             }
 
             bool isQuarterScale = game != Game.Spyro1 && (RadiusFlags & 0x1000) != 0;
             HighVertices = new int[HighVertexCount][];
             for (int i = 0; i < HighVertexCount; i++)
             {
-                byte[] bytes = reader.ReadBytes(4);
-                HighVertices[i] = GeometryDecode.DecodeVertex(bytes, game, OriginX, OriginY, OriginZ, isQuarterScale);
+                HighVertices[i] = GeometryDecode.DecodeVertex(reader.ReadBytes(4), game, OriginX, OriginY, OriginZ, isQuarterScale);
             }
 
             HighColors = new byte[HighColorCount][];

@@ -99,7 +99,7 @@ namespace Spyro_Editor.Tests
                 errors.Check(ground.MovingParts.All(m => m.PartIndex >= 0 && m.PartIndex < ground.Parts.Length), $"{subfile.DisplayName}: moving part index");
                 for (int i = 0; i < ground.Parts.Length; i++)
                 {
-                    Part part = ground.Parts[i];
+                    GroundPart part = ground.Parts[i];
                     string name = $"{subfile.DisplayName} part {i}";
                     errors.Check(part.LowPolys.All(p => p.Take(4).All(v => v < part.LowVertexCount)), $"{name}: low vertex index");
                     errors.Check(part.LowPolys.All(p => p.Skip(4).All(c => c < part.LowColorCount)), $"{name}: low color index");
@@ -121,10 +121,10 @@ namespace Spyro_Editor.Tests
             ErrorList errors = new ErrorList();
             foreach (Subfile subfile in WADFiles.GetLevels(game))
             {
-                Part[] parts = subfile.Level!.Data!.Ground!.Parts;
+                GroundPart[] parts = subfile.Level!.Data!.Ground!.Parts;
                 for (int i = 0; i < parts.Length; i++)
                 {
-                    Part part = parts[i];
+                    GroundPart part = parts[i];
                     int words = part.LowVertexCount + part.LowColorCount + part.LowPolyCount * 2;
                     bool isUnset = game != Game.Spyro1 && part.HighPolyCount == 0 && part.LowWords == 0;
                     errors.Check(isUnset || part.LowWords == words, $"{subfile.DisplayName} part {i}: {part.LowWords} words, expected {words}");
@@ -142,11 +142,11 @@ namespace Spyro_Editor.Tests
             ErrorList errors = new ErrorList();
             foreach (Subfile subfile in WADFiles.GetLevels(game))
             {
-                Part[] parts = subfile.Level!.Data!.Ground!.Parts;
+                GroundPart[] parts = subfile.Level!.Data!.Ground!.Parts;
                 int total = parts.Sum(p => p.HighPolyCount);
                 int next = 1;
                 // faces are numbered without gaps, but not in part order
-                foreach (Part part in parts.OrderBy(p => p.FirstFace))
+                foreach (GroundPart part in parts.OrderBy(p => p.FirstFace))
                 {
                     string name = $"{subfile.DisplayName} part {Array.IndexOf(parts, part)}";
                     if (part.HighPolyCount == 0)
@@ -178,10 +178,10 @@ namespace Spyro_Editor.Tests
             ErrorList errors = new ErrorList();
             foreach (Subfile subfile in WADFiles.GetLevels(game))
             {
-                Part[] parts = subfile.Level!.Data!.Ground!.Parts;
+                GroundPart[] parts = subfile.Level!.Data!.Ground!.Parts;
                 for (int i = 0; i < parts.Length; i++)
                 {
-                    Part part = parts[i];
+                    GroundPart part = parts[i];
                     int radius = part.RadiusFlags & (game == Game.Spyro1 ? 0x1FFF : 0xFFF);
                     foreach (int[] v in part.LowVertices.Concat(part.HighVertices))
                     {
@@ -189,6 +189,57 @@ namespace Spyro_Editor.Tests
                         double distance = Math.Sqrt(Math.Pow(v[0] - part.CenterX, 2) + Math.Pow(-v[2] - part.CenterY, 2) + Math.Pow(v[1] - part.CenterZ, 2));
                         errors.Check(distance <= radius + 3, $"{subfile.DisplayName} part {i}: distance {distance:F1}, radius {radius}");
                     }
+                }
+            }
+            errors.AssertEmpty();
+        }
+
+        [Theory]
+        [WADData(Game.Spyro1)]
+        [WADData(Game.Spyro2)]
+        [WADData(Game.Spyro3)]
+        public void Sky_IndexesAreInRange(Game game)
+        {
+            ErrorList errors = new ErrorList();
+            foreach (Subfile subfile in WADFiles.GetLevels(game))
+            {
+                SkyPart[] parts = subfile.Level!.Data!.Sky!.Parts;
+                errors.Check(parts.Length > 0, $"{subfile.DisplayName}: no sky parts");
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    SkyPart part = parts[i];
+                    string name = $"{subfile.DisplayName} sky part {i}";
+                    errors.Check(part.Faces.Length > 0 && part.Faces.All(f => f != null), $"{name}: missing faces");
+                    int[][] faces = [.. part.Faces.Where(f => f != null)];
+                    errors.Check(faces.All(f => f.Take(3).All(v => v < part.VertexCount)), $"{name}: vertex index");
+                    errors.Check(faces.All(f => f.Skip(3).All(c => c < part.ColorCount)), $"{name}: color index");
+                    errors.Check(faces.All(f => f.Take(3).Distinct().Count() == 3), $"{name}: degenerate face");
+                    errors.Check(faces.SelectMany(f => f.Take(3)).Distinct().Count() == part.VertexCount, $"{name}: unused vertex");
+                }
+            }
+            errors.AssertEmpty();
+        }
+
+        [Theory]
+        [WADData(Game.Spyro1)]
+        [WADData(Game.Spyro2)]
+        [WADData(Game.Spyro3)]
+        public void Sky_LimitMatchesVertices(Game game)
+        {
+            ErrorList errors = new ErrorList();
+            double margin = (game == Game.Spyro1 ? 43 : 45) * Math.PI / 180;
+            foreach (Subfile subfile in WADFiles.GetLevels(game))
+            {
+                SkyPart[] parts = subfile.Level!.Data!.Sky!.Parts;
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    SkyPart part = parts[i];
+                    double length = Math.Sqrt(Math.Pow(part.CenterX, 2) + Math.Pow(part.CenterY, 2) + Math.Pow(part.CenterZ, 2));
+                    // vertices are y-up
+                    double angle = part.Vertices.Max(v => Math.Acos(Math.Clamp(
+                        (v[0] * part.CenterX - v[2] * part.CenterY + v[1] * part.CenterZ) / (length * Math.Sqrt(Math.Pow(v[0], 2) + Math.Pow(v[1], 2) + Math.Pow(v[2], 2))), -1, 1)));
+                    double limit = length * Math.Cos(angle + margin);
+                    errors.Check(Math.Abs(limit - part.Limit) <= length * 0.01 + 3, $"{subfile.DisplayName} sky part {i}: limit {part.Limit}, expected {limit:F1}");
                 }
             }
             errors.AssertEmpty();
@@ -239,7 +290,7 @@ namespace Spyro_Editor.Tests
             Subfile artisans = WADFiles.GetLevels(game).Single(s => s.Id == 11);
             Assert.Equal(0x800800u, artisans.Offset);
             Assert.Equal(0x383000u, artisans.Size);
-            Part part = artisans.Level!.Data!.Ground!.Parts.Single(p => p.FirstFace == 45);
+            GroundPart part = artisans.Level!.Data!.Ground!.Parts.Single(p => p.FirstFace == 45);
             Assert.Equal([1597, 5879, 422], new int[] { part.CenterX, part.CenterY, part.CenterZ });
             Assert.Equal(677, part.RadiusFlags);
             Assert.Equal([984, 5530, 192], new int[] { part.OriginX, part.OriginY, part.OriginZ });

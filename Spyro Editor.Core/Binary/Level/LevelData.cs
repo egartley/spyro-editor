@@ -12,6 +12,7 @@ namespace Spyro_Editor.Binary.Level
         public int[] WaterColor = [0, 0, 0];
         public TextureTable? TextureTable;
         public Ground? Ground;
+        public Sky? Sky;
         public VisibilityS1? VisibilityS1;
         public VisibilityS2? GroundVisibilityS2;
         public VisibilityS2? SkyVisibilityS2;
@@ -77,8 +78,14 @@ namespace Spyro_Editor.Binary.Level
             }
 
             // collision section
+            StartSection(reader);
+            EndSection(reader);
 
             // sky section
+            StartSection(reader);
+            Sky = new Sky();
+            Sky.Read(reader, game);
+            EndSection(reader);
 
             if (game == Game.Spyro1)
             {

@@ -54,7 +54,7 @@ namespace Spyro_Editor.Models
             public Vector2Collection UVs = new Vector2Collection();
         }
 
-        public GroundPartModel(Part part, int id, TextureTable textureTable, Material[] materials, Material lowMaterial, Game game)
+        public GroundPartModel(GroundPart part, int id, TextureTable textureTable, Material[] materials, Material lowMaterial, Game game)
         {
             Id = id;
             foreach (int[] poly in part.LowPolys)

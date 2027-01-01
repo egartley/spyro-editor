@@ -7,7 +7,6 @@ using Spyro_Editor.Rendering;
 using Spyro_Editor.Utils;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using Spyro_Editor.Binary;
@@ -20,14 +19,9 @@ namespace Spyro_Editor.Models
         public Vector3 Centroid;
         public GroundPartModel? SelectedPart;
         public ObservableCollection<GroundPartModel> VisibleParts = new();
-        public ObservableCollection<PartListItem> ListItems = new();
+        public PartListModel Parts = new();
         private DiffuseMaterialCollection Materials = new();
         private VertColorMaterial LowMaterial = new();
-        public string? PartsTitle
-        {
-            get;
-            set { field = value; OnPropertyChanged(); }
-        }
         public bool IsLowLOD
         {
             get;
@@ -41,12 +35,17 @@ namespace Spyro_Editor.Models
             }
         }
 
+        public GroundViewerModel()
+        {
+            Parts.VisibilityChanged += Parts_VisibilityChanged;
+        }
+
         public async Task Load(LevelSubfile level, Game game)
         {
             SelectedPart = null;
             VisibleParts.Clear();
             AllParts.Clear();
-            ListItems.Clear();
+            Parts.Clear();
             Materials.Clear();
             SamplerStateDescription sampler = SamplerStateDescription.Default();
             sampler.AddressU = TextureAddressMode.Clamp;
@@ -77,34 +76,23 @@ namespace Spyro_Editor.Models
                 m.IsLowLOD = IsLowLOD;
                 AllParts.Add(m);
                 VisibleParts.Add(m);
-                PartListItem item = new PartListItem() { Id = m.Id, IsVisible = true };
-                item.PropertyChanged += PartListItem_PropertyChanged;
-                ListItems.Add(item);
             }
-            PartsTitle = $"Parts ({AllParts.Count})";
+            Parts.Load(AllParts.Count);
             Centroid = MathHelpers.MergeCentroids(AllParts.Select(p => p.Centroid));
         }
 
-        private void PartListItem_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void Parts_VisibilityChanged(IReadOnlyList<PartListItem> items)
         {
-            if (sender is PartListItem item && e.PropertyName == nameof(PartListItem.IsVisible) && AllParts.Find(p => p.Id == item.Id) is GroundPartModel part)
+            foreach (PartListItem item in items)
             {
                 if (item.IsVisible)
                 {
-                    VisibleParts.Add(part);
+                    VisibleParts.Add(AllParts[item.Id]);
                 }
                 else
                 {
-                    VisibleParts.Remove(part);
+                    VisibleParts.Remove(AllParts[item.Id]);
                 }
-            }
-        }
-
-        public void SetAllPartsVisible(bool isVisible)
-        {
-            foreach (PartListItem item in ListItems)
-            {
-                item.IsVisible = isVisible;
             }
         }
 
@@ -136,26 +124,9 @@ namespace Spyro_Editor.Models
                 }
             }
             Materials.Clear();
-            ListItems.Clear();
+            Parts.Clear();
             AllParts.Clear();
             VisibleParts.Clear();
-        }
-    }
-
-    public class PartListItem : ObservableModel
-    {
-        public int Id;
-        public bool IsVisible
-        {
-            get;
-            set
-            {
-                if (field != value)
-                {
-                    field = value;
-                    OnPropertyChanged();
-                }
-            }
         }
     }
 }

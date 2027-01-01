@@ -17,6 +17,8 @@
     <None Remove="Views\Dialogs\OpenWADDialog.xaml" />
     <None Remove="Views\GroundViewer.xaml" />
     <None Remove="Views\MobyInstances.xaml" />
+    <None Remove="Views\PartList.xaml" />
+    <None Remove="Views\SkyViewer.xaml" />
     <None Remove="Views\SubfileOverview.xaml" />
     <None Remove="Views\TextureGallery.xaml" />
   </ItemGroup>
@@ -78,6 +80,11 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
+    <Page Update="Views\PartList.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
     <Page Update="Views\HexDataViewer.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -124,6 +131,11 @@
   <ItemGroup>
     <FxcShader Include="Rendering\Shaders\psPS1Diffuse.hlsl" Profile="ps_4_0" />
     <FxcInclude Include="Rendering\Shaders\Common\*.hlsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\SkyViewer.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
   <Target Name="CompileShaders" BeforeTargets="BeforeBuild" Inputs="@(FxcShader);@(FxcInclude)" Outputs="@(FxcShader->'%(RelativeDir)%(Filename).cso')">
     <PropertyGroup>

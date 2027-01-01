@@ -8,6 +8,7 @@ namespace Spyro_Editor.Rendering
     public class PS1EffectsManager : DefaultEffectsManager
     {
         public const string PS1DiffusePass = "PS1Diffuse";
+        public const string SkyPass = "Sky";
 
         public PS1EffectsManager()
         {
@@ -21,8 +22,16 @@ namespace Spyro_Editor.Rendering
                 DepthStencilStateDescription = DefaultDepthStencilDescriptions.DSSDepthLessEqual,
                 InputLayoutDescription = mesh.Description.InputLayoutDescription
             };
-            mesh.Description.PassDescriptions = [.. mesh.Description.PassDescriptions, pass];
+            ShaderPassDescription skyPass = new ShaderPassDescription(SkyPass)
+            {
+                ShaderList = [DefaultVSShaderDescriptions.VSMeshDefault, DefaultPSShaderDescriptions.PSMeshVertColor],
+                BlendStateDescription = DefaultBlendStateDescriptions.BSAlphaBlend,
+                DepthStencilStateDescription = DefaultDepthStencilDescriptions.DSSNoDepthNoStencil,
+                InputLayoutDescription = mesh.Description.InputLayoutDescription
+            };
+            mesh.Description.PassDescriptions = [.. mesh.Description.PassDescriptions, pass, skyPass];
             mesh.AddPass(pass);
+            mesh.AddPass(skyPass);
         }
     }
 }

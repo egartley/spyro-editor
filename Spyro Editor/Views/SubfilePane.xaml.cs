@@ -40,7 +40,8 @@ namespace Spyro_Editor.Views
                 await SubfileTempFile.Write(Subfile, wadPath);
                 if (Subfile.Type != Constants.SubfileType.Level)
                 {
-                    HelixViewSelectorItem.Visibility = Visibility.Collapsed;
+                    GroundSelectorItem.Visibility = Visibility.Collapsed;
+                    SkyboxSelectorItem.Visibility = Visibility.Collapsed;
                     TextureGallerySelectorItem.Visibility = Visibility.Collapsed;
                     MobyInstancesSelectorItem.Visibility = Visibility.Collapsed;
                 }
@@ -87,9 +88,12 @@ namespace Spyro_Editor.Views
                     pageType = typeof(GroundViewer);
                     break;
                 case 2:
-                    pageType = typeof(TextureGallery);
+                    pageType = typeof(SkyViewer);
                     break;
                 case 3:
+                    pageType = typeof(TextureGallery);
+                    break;
+                case 4:
                     pageType = typeof(MobyInstances);
                     break;
                 default:

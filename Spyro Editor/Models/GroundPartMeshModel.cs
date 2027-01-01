@@ -5,7 +5,6 @@ namespace Spyro_Editor.Models
 {
     public class GroundPartMeshModel : ObservableModel
     {
-        public const string SelectionEffect = "selection";
         public int PartId;
         public Material Material;
         public MeshGeometry3D Mesh;
@@ -14,7 +13,7 @@ namespace Spyro_Editor.Models
             get;
             set { field = value; OnPropertyChanged(nameof(PostEffects)); }
         }
-        public string PostEffects => IsSelected ? SelectionEffect : string.Empty;
+        public string PostEffects => IsSelected ? PartListModel.SelectionEffect : string.Empty;
 
         public GroundPartMeshModel(int partId, Material material, MeshGeometry3D mesh)
         {
