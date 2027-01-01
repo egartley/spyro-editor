@@ -41,10 +41,6 @@ namespace Spyro_Editor.Binary
             reader.BaseStream.Seek(subfiles[0][0], SeekOrigin.Begin);
             VRAM = new VRAM();
             VRAM.Read(reader, game);
-            if (game == Game.Spyro2)
-            {
-                VRAM.ApplyFontStripFix();
-            }
 
             reader.BaseStream.Seek(subfiles[1][0], SeekOrigin.Begin);
             Data = new LevelData();

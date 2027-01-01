@@ -35,14 +35,6 @@ namespace Spyro_Editor.Binary.Level
             return Words[y * MAX_WORD + x];
         }
 
-        public void ApplyFontStripFix()
-        {
-            for (int x = MAX_WORD; x <= 575; x++)
-            {
-                Words[255 * MAX_WORD + x] = Words[254 * MAX_WORD + (x - MAX_WORD)];
-            }
-        }
-
         public void Read(BinaryReader reader, Game game)
         {
             byte[] bytes = reader.ReadBytes(SIZE);
