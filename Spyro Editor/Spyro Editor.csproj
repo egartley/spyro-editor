@@ -55,6 +55,9 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Spyro Editor.Core\Spyro Editor.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <Page Update="Views\MobyInstances.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>

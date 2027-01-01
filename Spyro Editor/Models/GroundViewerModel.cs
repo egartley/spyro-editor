@@ -57,7 +57,7 @@ namespace Spyro_Editor.Models
             {
                 Materials.Add(new PS1DiffuseMaterial()
                 {
-                    DiffuseMap = new HelixToolkit.SharpDX.Core.TextureModel(ArrayHelpers.ConvertRGBAToOpaqueColor4(texture.RGBA_COR), TextureModel.COR_SIZE, TextureModel.COR_SIZE),
+                    DiffuseMap = new HelixToolkit.SharpDX.Core.TextureModel(ColorHelpers.ConvertRGBAToOpaqueColor4(texture.RGBA_COR), TextureModel.COR_SIZE, TextureModel.COR_SIZE),
                     DiffuseMapSampler = sampler
                 });
             }
